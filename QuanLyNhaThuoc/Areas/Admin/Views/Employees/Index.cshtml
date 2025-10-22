@@ -1,0 +1,77 @@
+﻿@model List<QuanLyNhaThuoc.Models.UserViewModel>
+
+@{
+    ViewBag.Title = "Quản lý nhân viên";
+    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">@ViewBag.Title</h2>
+
+    <div class="d-flex justify-content-end mb-3">
+        <a href="~/Admin/Account/Create_Emloyee" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Thêm nhân viên mới
+        </a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <table class="table table-bordered table-striped table-hover align-middle">
+            <thead class="table-dark text-center">
+                <tr>
+                    <th>Họ và tên</th>
+                    <th>Email</th>
+                    <th>Địa chỉ</th>
+                    <th>Thành phố</th>
+                    <th>Ngày sinh</th>
+                    <th>Số điện thoại</th>
+                    <th>Chức vụ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.Name</td>
+                        <td>@user.Email</td>
+                        <td>@user.Address</td>
+                        <td>@user.City</td>
+                        <td>@(user.BirthDay.HasValue ? user.BirthDay.Value.ToString("dd/MM/yyyy") : "")</td>
+                        <td>@user.PhoneNumber</td>
+                        <td>
+                            @string.Join(", ", user.Roles.Select(r =>
+                                r == "Seller" ? "Nhân viên bán hàng" :
+                                r == "Manager" ? "Nhân viên kho" : r))
+                        </td>
+                        <td>                                                       
+                            @using (Html.BeginForm("Delete", "Account", new { area = "Admin", id = user.Id }, FormMethod.Post, new { onsubmit = "return confirm('Bạn có chắc chắn muốn xóa nhân viên này không?');" }))
+                            {
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash"></i> Xóa
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center">
+            Chưa có nhân viên nào.
+        </div>
+    }
+</div>
+
+<style>
+    table th, table td {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .table thead th {
+        background-color: #0d6efd;
+        color: white;
+    }
+</style>

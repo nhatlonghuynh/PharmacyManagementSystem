@@ -1,0 +1,44 @@
+﻿@model QuanLyNhaThuoc.ViewModel.LoginVM
+
+@{
+    ViewBag.Title = "Đăng Nhập";
+    Layout = "~/Views/shared/_LayoutPage2.cshtml";
+}
+<h3 class="text-center mb-4 fw-bold text-primary" style="font-family: 'Poppins', sans-serif;">
+    Đăng nhập
+</h3>
+@using (Html.BeginForm("Login", "Account", FormMethod.Post))
+{
+    <div class="row">
+        <div>
+            @Html.Label("Tên đăng nhập")
+            @Html.TextBoxFor(temp => temp.Username, new { placeholder = "Tên đăng nhập", @class = "form-control" })
+        </div>
+        <div>
+            @Html.Label("Mật khẩu")
+            @Html.PasswordFor(temp => temp.Password, new { placeholder = "Mật khẩu", @class = "form-control" })
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.ValidationSummary("",new { @class = "text-danger small" })
+        </div>
+    </div>
+    <div class="d-grid mt-4">
+        <button type="submit" class="btn btn-primary rounded-3 fw-semibold py-2">
+            <i class="bi bi-person-plus-fill me-1"></i> Đăng nhập
+        </button>
+    </div>
+    <div class="text-center mt-3">
+        <small>
+            <a href="#" class="text-decoration-none fw-semibold text-danger">
+                Quên mật khẩu
+            </a>
+            <a>/</a>
+            <a href="/Account/Register" class="text-decoration-none fw-semibold text-primary">
+                Đăng ký tài khoản
+            </a>
+        </small>
+    </div>
+}
+

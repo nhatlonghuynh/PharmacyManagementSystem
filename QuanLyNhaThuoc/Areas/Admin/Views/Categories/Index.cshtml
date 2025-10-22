@@ -1,0 +1,28 @@
+﻿@model List<QuanLyNhaThuoc.Models.Categories>
+
+@{
+    ViewBag.Title = "Loại Sản Phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
+}
+<a href="/Admin/Categories/Create">Thêm Loại Sản Phẩm</a>
+<table class="table">
+    <tr>
+        <th>Mã loại</th>
+        <th>Tên loại</th>
+    </tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.maLoai</td>
+            <td>@item.tenLoai</td>
+            <th>
+                <a href="~/Admin/Categories/Delete/@item.maLoai"
+                   style="color:red"
+                   onclick="return confirm('Bạn có chắc chắn muốn xóa loại thuốc này không?');">
+                    <b>XÓA</b>
+                </a>
+            </th>
+        </tr>
+    }
+</table>
+
