@@ -1,0 +1,28 @@
+﻿<div class="card shadow mb-4">
+    <div class="card-header bg-danger text-white fw-bold">
+        <i class="bi bi-calendar-x-fill me-2"></i> Thuốc sắp hết hạn (< 60 ngày)
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Tên thuốc</th>
+                    <th class="text-center">Hạn sử dụng</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ViewBag.SapHetHan != null)
+                {
+                    foreach (var item in ViewBag.SapHetHan)
+                    {
+                        DateTime hsd = (DateTime)item.GetType().GetProperty("HanSD").GetValue(item, null);
+                        <tr>
+                            <td>@item.GetType().GetProperty("TenSP").GetValue(item, null)</td>
+                            <td class="text-center fw-bold text-danger">@hsd.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

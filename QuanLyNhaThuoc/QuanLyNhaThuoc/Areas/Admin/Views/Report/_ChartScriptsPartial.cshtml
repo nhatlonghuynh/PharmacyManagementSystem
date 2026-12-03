@@ -1,0 +1,184 @@
+﻿@* File: _ChartScriptsPartial.cshtml *@
+@using Newtonsoft.Json
+<script>
+    // === Biểu đồ doanh thu===
+// Dữ liệu Tuan (7 ngày)
+const tuanLabels = @Html.Raw(JsonConvert.SerializeObject(ViewBag.TuanLabels));
+const doanhThuTuanData = @Html.Raw(JsonConvert.SerializeObject(ViewBag.DoanhThuTuan));
+const donHangTuanData = @Html.Raw(JsonConvert.SerializeObject(ViewBag.DonHangTuan));
+
+// Dữ liệu Nam (12 tháng)
+const namLabels = @Html.Raw(JsonConvert.SerializeObject(ViewBag.NamLabels));
+const doanhThuNamData = @Html.Raw(JsonConvert.SerializeObject(ViewBag.DoanhThuNam));
+const donHangNamData = @Html.Raw(JsonConvert.SerializeObject(ViewBag.DonHangNam));
+
+
+// === 1. Biểu đồ Doanh thu theo Tuần ===
+const ctxDoanhThuTuan = document.getElementById('chartDoanhThuTuan').getContext('2d');
+new Chart(ctxDoanhThuTuan, {
+    type: 'line', // Biểu đồ đường
+    data: {
+        labels: tuanLabels,
+        datasets: [{
+            label: 'Doanh thu',
+            data: doanhThuTuanData,
+            fill: false,
+            borderColor: 'rgb(54, 162, 235)',
+            tension: 0.1 // Độ cong của đường (giống hình mẫu)
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                title: { display: true, text: 'Doanh thu (VNĐ)' },
+                ticks: {
+                    callback: function(value) { return (value / 1000000).toFixed(1) + ' Tr'; }
+                }
+            }
+        }
+    }
+});
+
+// === 2. Biểu đồ Số đơn hàng theo Tuần ===
+const ctxDonHangTuan = document.getElementById('chartDonHangTuan').getContext('2d');
+new Chart(ctxDonHangTuan, {
+    type: 'line',
+    data: {
+        labels: tuanLabels,
+        datasets: [{
+            label: 'Số đơn hàng',
+            data: donHangTuanData,
+            fill: false,
+            borderColor: 'rgb(255, 99, 132)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                title: { display: true, text: 'Số đơn hàng' },
+                beginAtZero: true,
+                ticks: { callback: function(value) { if (value % 1 === 0) { return value; } } }
+            }
+        }
+    }
+});
+
+// === 3. Biểu đồ Doanh thu theo 12 Tháng ===
+const ctxDoanhThuNam = document.getElementById('chartDoanhThuNam').getContext('2d');
+new Chart(ctxDoanhThuNam, {
+    type: 'line',
+    data: {
+        labels: namLabels,
+        datasets: [{
+            label: 'Doanh thu',
+            data: doanhThuNamData,
+            fill: false,
+            borderColor: 'rgb(75, 192, 192)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                title: { display: true, text: 'Doanh thu (VNĐ)' },
+                ticks: {
+                    callback: function(value) { return (value / 1000000).toFixed(1) + ' Tr'; }
+                }
+            }
+        }
+    }
+});
+
+// === 4. Biểu đồ Số đơn hàng theo 12 Tháng ===
+const ctxDonHangNam = document.getElementById('chartDonHangNam').getContext('2d');
+new Chart(ctxDonHangNam, {
+    type: 'line',
+    data: {
+        labels: namLabels,
+        datasets: [{
+            label: 'Số đơn hàng',
+            data: donHangNamData,
+            fill: false,
+            borderColor: 'rgb(255, 159, 64)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                title: { display: true, text: 'Số đơn hàng' },
+                beginAtZero: true,
+                ticks: { callback: function(value) { if (value % 1 === 0) { return value; } } }
+            }
+        }
+    }
+});
+
+    // === Biểu đồ top sản phẩm bán chạy ===
+const topSP = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.TopSanPham));
+
+// Hàm cắt chuỗi dài và thêm dấu "..."
+const truncateLabel = (label) => {
+    const maxLength = 25; // Đặt giới hạn ký tự
+    if (label.length > maxLength) {
+        return label.substring(0, maxLength) + '...';
+    }
+    return label;
+};
+
+const ctxTopSP = document.getElementById('chartTopSanPham').getContext('2d');
+new Chart(ctxTopSP, {
+    type: 'bar',
+    data: {
+        // ÁP DỤNG HÀM CẮT CHUỖI VÀO LABELS
+        labels: topSP.map(x => truncateLabel(x.TenSP)),
+        datasets: [{
+            label: 'Số lượng bán',
+            data: topSP.map(x => x.SoLuongBan),
+            backgroundColor: 'rgba(75, 192, 192, 0.7)',
+            borderColor: 'rgba(75, 192, 192, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            title: {
+                display: true,
+                text: 'Top 5 sản phẩm bán chạy',
+                font: { size: 16 }
+            },
+            tooltip: {
+                // Tối ưu Tooltip: Hiển thị TÊN SẢN PHẨM ĐẦY ĐỦ trong tooltip
+                callbacks: {
+                    title: function(context) {
+                        // Lấy tên sản phẩm đầy đủ từ mảng gốc (topSP)
+                        const index = context[0].dataIndex;
+                        return topSP[index].TenSP;
+                    },
+                    label: function(context) {
+                        return ' Số lượng bán: ' + context.raw;
+                    }
+                }
+            }
+        },
+        scales: {
+            x: { beginAtZero: true },
+            y: {
+                // Tối ưu hiển thị trục Y (dành cho tên dài)
+                // Đảm bảo không bị quá tải khi hiển thị nhiều nhãn
+                ticks: {
+                    autoSkip: false, // Ngăn chặn tự động bỏ qua nhãn
+                }
+            }
+        }
+    }
+});
+</script>

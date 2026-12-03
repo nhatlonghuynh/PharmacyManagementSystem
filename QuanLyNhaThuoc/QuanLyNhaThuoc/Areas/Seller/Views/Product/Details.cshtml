@@ -1,0 +1,234 @@
+﻿@model QuanLyNhaThuoc.Models.Products
+
+@{
+    ViewBag.Title = "Chi Tiết Sản Phẩm";
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+
+    // Ép kiểu an toàn: Nếu ViewBag null thì lấy giá trị mặc định (0)
+    decimal giaSauKM = ViewBag.GiaSauKM != null ? (decimal)ViewBag.GiaSauKM : 0;
+    decimal tongGiam = ViewBag.TongGiam != null ? (decimal)ViewBag.TongGiam : 0;
+    decimal donGiaCoSo = ViewBag.DonGiaCoSo != null ? (decimal)ViewBag.DonGiaCoSo : 0;
+    DateTime? hanSDGanNhat = ViewBag.HanSDGanNhat as DateTime?;
+}
+
+<style>
+    .discount-badge {
+        background-color: #ff4d4d;
+        color: white;
+        font-weight: bold;
+        font-size: 1rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .product-desc {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 10px 15px;
+        margin-bottom: 15px;
+    }
+
+    .product-detail {
+        max-width: 900px;
+        margin: 40px auto;
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        padding: 30px;
+    }
+
+        .product-detail img {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            border-radius: 12px;
+            transition: transform 0.4s ease;
+        }
+
+            .product-detail img:hover {
+                transform: scale(1.03);
+            }
+
+    .product-info {
+        padding-left: 25px;
+    }
+
+        .product-info h2 {
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 10px;
+        }
+
+        .product-info p {
+            margin: 6px 0;
+            font-size: 1rem;
+            color: #555;
+        }
+
+    .price {
+        font-size: 1.4rem;
+        color: #28a745;
+        font-weight: 700;
+        margin-top: 10px;
+    }
+
+    .btn-buy {
+        background: linear-gradient(90deg, #28a745, #20c997);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 0;
+        width: 100%;
+        font-weight: 600;
+        margin-top: 20px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-buy:hover {
+            background: linear-gradient(90deg, #20c997, #28a745);
+            transform: scale(1.03);
+            box-shadow: 0 5px 10px rgba(40, 167, 69, 0.3);
+        }
+
+    .btn-back {
+        background: linear-gradient(90deg, #007bff, #00b4d8);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 0;
+        width: 100%;
+        font-weight: 600;
+        margin-top: 20px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-back:hover {
+            background: linear-gradient(90deg, #007bff, #00b4d8);
+            transform: scale(1.03);
+            box-shadow: 0 5px 10px rgba(40, 167, 69, 0.3);
+        }
+
+    .section-title {
+        margin-top: 25px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .product-desc {
+        background: #f9f9f9;
+        border-radius: 12px;
+        padding: 15px;
+        margin-top: 10px;
+    }
+</style>
+@if (TempData["Error"] != null)
+{<div class="alert alert-danger">@TempData["Error"]</div>}
+@if (TempData["Success"] != null)
+{<div class="alert alert-success">@TempData["Success"]</div>}
+
+<div class="product-detail container">
+    <div class="row">
+        <div class="col-md-5 position-relative">
+            <img src="@Url.Content("~/Images/" + (string.IsNullOrEmpty(Model.anh) ? "no-image.png" : Model.anh))"
+                 alt="@Model.tenSP" class="img-fluid rounded shadow-sm w-100">
+
+            @if (tongGiam > 0)
+            {
+                <div class="discount-badge position-absolute top-0 start-0 m-2 px-2 py-1 rounded">
+                    -@((int)tongGiam)%
+                </div>
+            }
+        </div>
+
+        <div class="col-md-7 product-info">
+            <h2 class="fw-bold" style="color:coral">@Model.tenSP</h2>
+            <p><strong>Đơn vị:</strong> @Model.donVi</p>
+
+            @if (tongGiam > 0)
+            {
+                <p class="text-muted" style="text-decoration: line-through;">
+                    <strong>Giá gốc:</strong> @string.Format("{0:N0} VND", donGiaCoSo)
+                </p>
+                <p class="fw-bold" style="color:red; font-size: 1.4rem;">
+                    <strong>Giá:</strong> @string.Format("{0:N0} VND", giaSauKM)
+                    <span style="color:green; font-size:1rem">-@((int)tongGiam)%</span>
+                </p>
+            }
+            else
+            {
+                <p class="fw-bold" style="color:green; font-size: 1.4rem;">
+                    <strong>Giá:</strong> @string.Format("{0:N0} VND", donGiaCoSo)
+                </p>
+            }
+
+            <p>
+                <strong>Hạn sử dụng (Lô gần nhất):</strong>
+                @(hanSDGanNhat.HasValue ? hanSDGanNhat.Value.ToString("dd/MM/yyyy") : "Chưa có thông tin kho")
+            </p>
+
+            <p><strong>Loại sản phẩm:</strong> @(Model.Category != null ? Model.Category.tenLoai : "N/A")</p>
+            <p><strong>Nhà cung cấp:</strong> @(Model.Brand != null ? Model.Brand.tenNCC : "N/A")</p>
+
+            <div class="d-flex align-items-center my-3">
+                <label for="quantity" class="me-2 fw-bold">Số lượng:</label>
+                <div class="input-group" style="width: 140px;">
+                    <button class="btn btn-outline-secondary" type="button" id="decreaseBtn">−</button>
+                    <input type="number" id="quantity" class="form-control text-center" value="1" min="1">
+                    <button class="btn btn-outline-secondary" type="button" id="increaseBtn">+</button>
+                </div>
+            </div>
+
+            <a href="@Url.Action("AddToCart", "Cart", new { maSP = Model.maSP , area = "Seller"})"
+               id="addToCartLink"
+               class="btn btn-success w-100 text-white fw-bold btn-buy">
+                <i class="fas fa-cart-plus"></i> Thêm vào giỏ hàng
+            </a>
+            <a href="~/Seller/Product/Index" , class="btn btn-primary w-100 text-white fw-bold btn-back">
+                Quay lại
+            </a>
+        </div>
+    </div>
+
+    <h4 class="section-title mt-4">Thành phần</h4>
+    <div class="product-desc">@Html.Raw(Model.thanhPhan)</div>
+
+    <h4 class="section-title">Công dụng</h4>
+    <div class="product-desc">@Html.Raw(Model.congDung)</div>
+
+    <h4 class="section-title">Cách sử dụng</h4>
+    <div class="product-desc">@Html.Raw(Model.CachSD)</div>
+</div>
+
+
+<script>
+    const quantityInput = document.getElementById("quantity");
+    const addToCartLink = document.getElementById("addToCartLink");
+
+    // Nút tăng / giảm số lượng
+    document.getElementById("increaseBtn").addEventListener("click", () => {
+        quantityInput.value = parseInt(quantityInput.value) + 1;
+    });
+
+    document.getElementById("decreaseBtn").addEventListener("click", () => {
+        if (parseInt(quantityInput.value) > 1)
+            quantityInput.value = parseInt(quantityInput.value) - 1;
+    });
+
+    // Khi bấm "Thêm vào giỏ hàng" → gắn số lượng vào link
+    addToCartLink.addEventListener("click", function (e) {
+        e.preventDefault(); // chặn link mặc định
+        const soluong = quantityInput.value;
+
+        // Lấy URL gốc
+        const baseUrl = this.getAttribute("href");
+
+        // Gắn thêm ?hoặc &soluong=... vào URL
+        const urlWithQty = baseUrl.includes("?")
+            ? `${baseUrl}&soluong=${soluong}`
+            : `${baseUrl}?soluong=${soluong}`;
+
+        // Chuyển hướng
+        window.location.href = urlWithQty;
+    });
+</script>

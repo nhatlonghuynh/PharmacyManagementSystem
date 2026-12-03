@@ -1,0 +1,82 @@
+﻿@model List<QuanLyNhaThuoc.Models.CartItem>
+
+@{
+    ViewBag.Title = "Thanh toán";
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+}
+
+<h2 class="text-center text-primary mb-4">Thanh toán đơn hàng</h2>
+
+<table class="table table-bordered">
+    <thead class="table-primary">
+        <tr>
+            <th>Tên sản phẩm</th>
+            <th>Hình ảnh</th>
+            <th>Số lượng</th>
+            <th>Giá</th>
+            <th>Thành tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.TenSP</td>
+                <td>
+                    <img src="@Url.Content("~/Images/" + item.Anh)" alt="Ảnh sản phẩm" style="width:100px; height:auto; border-radius:8px;" />
+                </td>
+                <td>@item.SoLuong</td>
+                <td>@item.Gia.ToString("N0") đ</td>
+                <td>@string.Format("{0:N0} ₫", item.Gia * item.SoLuong)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<hr />
+
+<h4 class="fw-bold text-danger">Phương thức thanh toán</h4>
+
+<form action="@Url.Action("CheckOutConfirm", "Cart")" method="post" enctype="multipart/form-data" class="mt-3">
+    @Html.AntiForgeryToken()
+
+    <!-- Chọn phương thức thanh toán -->
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="cashPayment" name="IsCash" value="true" />
+        <label class="form-check-label fw-bold" for="cashPayment">
+            Thanh toán tiền mặt khi nhận hàng
+        </label>
+    </div>
+
+    <!-- Thông tin chuyển khoản -->
+    <div id="bankTransferSection" class="border p-4 rounded bg-light; text-center">
+        <h5 class="fw-bold text-primary">Thông tin chuyển khoản</h5>
+        <p><strong>Ngân hàng:</strong> Vietcombank</p>
+        <p><strong>Số tài khoản:</strong> 0123456789</p>
+        <p><strong>Chủ tài khoản:</strong> Nhà thuốc HUIT</p>
+        <p><strong>Nội dung chuyển khoản:</strong> "Thanh toan don hang [Họ tên khách hàng]"</p>
+        <p>
+            <img src="~/Images/ChuyenKhoang.jpg" alt="Mã QR chuyển khoản"
+                 style="width:200px; height:auto; border-radius:10px; border:1px solid #ddd;" />
+        </p>
+
+        <div class="mb-3">
+            @Html.Label("Ảnh xác nhận chuyển khoản", new { @class = "form-label fw-bold" })
+            <input type="file" name="imageFile" id="imageFile" class="form-control" />
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-success mt-3">
+        <i class="fas fa-check-circle"></i> Xác nhận thanh toán
+    </button>
+</form>
+
+@section Scripts {
+    <script>
+        // Khi người dùng tích chọn "Thanh toán tiền mặt"
+        document.getElementById('cashPayment').addEventListener('change', function () {
+            const bankSection = document.getElementById('bankTransferSection');
+            bankSection.style.display = this.checked ? 'none' : 'block';
+        });
+    </script>
+}

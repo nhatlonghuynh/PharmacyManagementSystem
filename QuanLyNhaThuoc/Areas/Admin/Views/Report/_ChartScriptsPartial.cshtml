@@ -1,0 +1,87 @@
+﻿@using Newtonsoft.Json
+
+<script>
+    // Hàm an toàn để parse JSON (tránh lỗi nếu ViewBag null)
+    const tuanLabels = @Html.Raw(ViewBag.TuanLabels != null ? JsonConvert.SerializeObject(ViewBag.TuanLabels) : "[]");
+    const doanhThuTuanData = @Html.Raw(ViewBag.DoanhThuTuan != null ? JsonConvert.SerializeObject(ViewBag.DoanhThuTuan) : "[]");
+    const donHangTuanData = @Html.Raw(ViewBag.DonHangTuan != null ? JsonConvert.SerializeObject(ViewBag.DonHangTuan) : "[]");
+
+    const namLabels = @Html.Raw(ViewBag.NamLabels != null ? JsonConvert.SerializeObject(ViewBag.NamLabels) : "[]");
+    const doanhThuNamData = @Html.Raw(ViewBag.DoanhThuNam != null ? JsonConvert.SerializeObject(ViewBag.DoanhThuNam) : "[]");
+    const donHangNamData = @Html.Raw(ViewBag.DonHangNam != null ? JsonConvert.SerializeObject(ViewBag.DonHangNam) : "[]");
+
+    const topSP = @Html.Raw(ViewBag.TopSanPham != null ? JsonConvert.SerializeObject(ViewBag.TopSanPham) : "[]");
+
+    // --- 1. Biểu đồ Doanh thu Năm (Line) ---
+    const ctxDoanhThuNam = document.getElementById('chartDoanhThuNam');
+    if (ctxDoanhThuNam) {
+        new Chart(ctxDoanhThuNam.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: namLabels,
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: doanhThuNamData,
+                    borderColor: '#198754', // Màu xanh lá
+                    backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'top' } }
+            }
+        });
+    }
+
+    // --- 2. Biểu đồ Đơn hàng Năm (Bar) ---
+    const ctxDonHangNam = document.getElementById('chartDonHangNam');
+    if (ctxDonHangNam) {
+        new Chart(ctxDonHangNam.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: namLabels,
+                datasets: [{
+                    label: 'Số đơn hàng',
+                    data: donHangNamData,
+                    backgroundColor: '#ffc107', // Màu vàng
+                    borderColor: '#ffca2c',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+
+    // --- 3. Biểu đồ Top 5 Sản phẩm (Bar ngang) ---
+    const ctxTopSP = document.getElementById('chartTopSanPham');
+    if (ctxTopSP) {
+        new Chart(ctxTopSP.getContext('2d'), {
+            type: 'bar',
+            data: {
+                // Cắt tên nếu quá dài
+                labels: topSP.map(x => x.TenSP.length > 20 ? x.TenSP.substring(0, 20) + '...' : x.TenSP),
+                datasets: [{
+                    label: 'Số lượng bán',
+                    data: topSP.map(x => x.SoLuongBan),
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y', // Biểu đồ ngang
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: 'Top 5 Sản phẩm bán chạy nhất' }
+                }
+            }
+        });
+    }
+</script>

@@ -1,0 +1,138 @@
+﻿@model List<QuanLyNhaThuoc.Models.Order>
+
+@{
+    ViewBag.Title = "Lịch sử đơn hàng";
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold mb-0">
+            <i class="fas fa-history me-2"></i>LỊCH SỬ ĐƠN HÀNG
+        </h2>
+        <a href="@Url.Action("Index", "Product")" class="btn btn-outline-primary">
+            <i class="fas fa-cart-plus me-1"></i> Mua thêm
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success shadow-sm border-start border-success border-4">
+            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger shadow-sm border-start border-danger border-4">
+            <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary text-uppercase small fw-bold">
+                        <tr>
+                            <th class="ps-4 py-3">Mã Đơn</th>
+                            <th>Ngày đặt</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th class="text-center">Trạng thái đơn</th>
+                            <th class="text-center">Thanh toán</th>
+                            <th class="text-end pe-4">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark">#@item.MaHD</td>
+                                    <td class="text-muted">@item.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-end fw-bold text-primary">
+                                        @item.TongTien.ToString("N0") ₫
+                                    </td>
+
+                                    <td class="text-center">
+                                        @{
+                                            string statusClass = "bg-secondary";
+                                            string icon = "";
+                                            if (item.TrangThai == "Chờ duyệt")
+                                            {
+                                                statusClass = "bg-warning text-dark";
+                                                icon = "fa-clock";
+                                            }
+                                            else if (item.TrangThai == "Đã duyệt")
+                                            {
+                                                statusClass = "bg-primary";
+                                                icon = "fa-check";
+                                            }
+                                            else if (item.TrangThai == "Đang xử lý")
+                                            {
+                                                statusClass = "bg-info text-dark";
+                                                icon = "fa-box-open";
+                                            }
+                                            else if (item.TrangThai == "Hoàn thành")
+                                            {
+                                                statusClass = "bg-success";
+                                                icon = "fa-check-double";
+                                            }
+                                            else if (item.TrangThai == "Đã hủy")
+                                            {
+                                                statusClass = "bg-danger";
+                                                icon = "fa-times";
+                                            }
+                                        }
+                                        <span class="badge @statusClass rounded-pill px-3 py-2">
+                                            <i class="fas @icon me-1"></i> @item.TrangThai
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        @if (item.TrangThaiThanhToan == "Chưa thanh toán")
+                                        {
+                                            <span class="text-danger small fw-bold">@item.TrangThaiThanhToan</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-success small fw-bold">
+                                                <i class="fas fa-check-circle"></i> @item.TrangThaiThanhToan
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a href="@Url.Action("OrderDetails", "Cart", new { id = item.MaHD })"
+                                               class="btn btn-sm btn-outline-secondary" title="Xem chi tiết">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+
+                                            @if (item.TrangThai == "Đã duyệt" && item.TrangThaiThanhToan == "Chưa thanh toán")
+                                            {
+                                                <a href="@Url.Action("Payment", "Cart", new { id = item.MaHD })"
+                                                   class="btn btn-sm btn-danger fw-bold shadow-sm">
+                                                    <i class="fas fa-credit-card me-1"></i> Thanh toán ngay
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="fas fa-shopping-bag fa-3x mb-3 text-secondary"></i><br />
+                                    Bạn chưa có đơn hàng nào.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

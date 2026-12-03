@@ -28,7 +28,8 @@ namespace QuanLyNhaThuoc.ViewModel
         [Display(Name = "Tỉnh / Thành phố")]
         [Required(ErrorMessage = "Vui lòng chọn Tỉnh / Thành phố")]
         public string City { get; set; }
-        [Display(Name = "Loại nhân viên")]
+      
         public string RoleType { get; set; }
+        public string Gender { get; set; }
     }
 }

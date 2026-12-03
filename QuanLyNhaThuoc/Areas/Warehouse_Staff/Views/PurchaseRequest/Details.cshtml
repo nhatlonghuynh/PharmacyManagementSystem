@@ -1,0 +1,106 @@
+﻿@model QuanLyNhaThuoc.Models.PurchaseRequest
+@{
+    ViewBag.Title = "Chi Tiết Đề Xuất";
+    if (User.IsInRole("Manager"))
+    {
+        Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+    }
+    else
+    {
+        Layout = "~/Areas/Warehouse_Staff/Views/Shared/WarehouseStaff_LayoutPage1.cshtml";
+    }
+    bool isManager = User.IsInRole("Manager");
+    bool isPending = Model.TrangThai == "Chờ duyệt";
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white d-flex justify-content-between">
+                <span>Chi tiết phiếu #@Model.MaPhieuDeXuat</span>
+                <span class="fw-bold">@Model.TrangThai</span>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("Approve", "PurchaseRequest", FormMethod.Post))
+                {
+                    <input type="hidden" name="id" value="@Model.MaPhieuDeXuat" />
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Người lập:</strong> @Model.NguoiLap</p>
+                            <p><strong>Ngày lập:</strong> @Model.NgayLap.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <h4 class="text-primary fw-bold">@Model.NhaCungCap.tenNCC</h4>
+                        </div>
+                    </div>
+
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr class="bg-light">
+                                <th>Sản phẩm</th>
+                                <th class="text-center">SL Đề Xuất</th>
+                                <th class="text-center">SL Duyệt</th>
+                                <th class="text-end">Đơn giá</th>
+                                <th class="text-end">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var dt in Model.ChiTietDeXuats)
+                            {
+                                <tr>
+                                    <td>
+                                        <input type="hidden" name="detailId" value="@dt.Id" />
+                                        @dt.SanPham.tenSP
+                                    </td>
+                                    <td class="text-center">@dt.SoLuongDeXuat</td>
+                                    <td class="text-center" width="120px">
+                                        @if (isManager && isPending)
+                                        {
+                                            <input type="number" name="approvedQty" class="form-control text-center font-weight-bold text-success"
+                                                   value="@(dt.SoLuongDuyet == 0 ? dt.SoLuongDeXuat : dt.SoLuongDuyet)" min="0" />
+                                        }
+                                        else
+                                        {
+                                            <span class="fw-bold text-success">@dt.SoLuongDuyet</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">@string.Format("{0:N0}", dt.GiaDuKien)</td>
+                                    <td class="text-end">@string.Format("{0:N0}", dt.ThanhTienDuKien)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    if (isManager && isPending)
+                    {
+                        <div class="mb-3">
+                            <label class="fw-bold">Ghi chú duyệt:</label>
+                            <textarea name="note" class="form-control" placeholder="Nhập ghi chú cho nhân viên (nếu có)..."></textarea>
+                        </div>
+                        <div class="text-center mt-4">
+                            <button type="submit" name="status" value="Đã duyệt" class="btn btn-success btn-lg mx-2">
+                                <i class="fas fa-check"></i> DUYỆT PHIẾU
+                            </button>
+                            <button type="submit" name="status" value="Từ chối" class="btn btn-danger btn-lg mx-2">
+                                <i class="fas fa-times"></i> TỪ CHỐI
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrEmpty(Model.GhiChu))
+                        {
+                            <div class="alert alert-info mt-3">
+                                <strong>Ghi chú từ quản lý:</strong> @Model.GhiChu
+                            </div>
+                        }
+                        <div class="text-center mt-3">
+                            <a href="@Url.Action("Index")" class="btn btn-secondary">Quay lại danh sách</a>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

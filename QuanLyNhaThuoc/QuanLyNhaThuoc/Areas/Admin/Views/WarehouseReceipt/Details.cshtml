@@ -1,0 +1,143 @@
+﻿@model QuanLyNhaThuoc.Models.WarehouseReceipt
+@using System.Globalization
+@{
+    ViewBag.Title = "Chi tiết phiếu nhập #" + Model.MaPhieuNhap;
+    Layout = "~/Areas/Manager/Views/Shared/Manager_LayoutPage1.cshtml";
+
+    var culture = new CultureInfo("vi-VN");
+    bool canApprove = User.IsInRole("Admin");
+}
+
+<h2>Chi tiết Phiếu nhập: @Model.MaPhieuNhap</h2>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5>Thông tin chung</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Mã Phiếu:</dt>
+            <dd class="col-sm-9">@Model.MaPhieuNhap</dd>
+
+            <dt class="col-sm-3">Ngày Lập:</dt>
+            <dd class="col-sm-9">@Model.NgayLap.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Ngày Nhập Hàng:</dt>
+            <dd class="col-sm-9">@Model.NgayNhapHang.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-3">Người Lập:</dt>
+            <dd class="col-sm-9">@Model.NguoiLap</dd>
+
+            <dt class="col-sm-3">Người Duyệt:</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.NguoiDuyet) ? "Chưa duyệt" : Model.NguoiDuyet)</dd>
+
+            <dt class="col-sm-3">Ngày Duyệt:</dt>
+            <dd class="col-sm-9">@(Model.NgayDuyet.HasValue ? Model.NgayDuyet.Value.ToString("dd/MM/yyyy HH:mm") : "N/A")</dd>
+
+            <dt class="col-sm-3">Trạng Thái:</dt>
+            <dd class="col-sm-9">
+                @if (Model.TrangThai == "Chờ duyệt")
+                {<span class="badge bg-warning text-dark">Chờ duyệt</span> }
+                else if (Model.TrangThai == "Đã duyệt")
+                { <span class="badge bg-success">Đã duyệt</span> }
+                else
+                { <span class="badge bg-danger">@Model.TrangThai</span>}
+            </dd>
+
+            <dt class="col-sm-3">Ghi Chú:</dt>
+            <dd class="col-sm-9">@Model.GhiChu</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-secondary text-white">
+        <h5>Chi tiết sản phẩm nhập</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã SP</th>
+                    <th>Tên Sản Phẩm</th>
+                    <th>Số Lô</th>
+                    <th>Hạn Dùng</th>
+                    <th>SL</th>
+                    <th>Giá Nhập</th>
+                    <th>Thành Tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.ChiTietPhieuNhaps != null)
+                {
+                    int stt = 1;
+                    decimal tongCong = 0;
+                    foreach (var item in Model.ChiTietPhieuNhaps)
+                    {
+                        decimal thanhTien = item.SoLuong * item.GiaNhap;
+                        tongCong += thanhTien;
+                        <tr>
+                            <td>@stt</td>
+                            <td>@item.maSP</td>
+                            <td>@(item.SanPham != null ? item.SanPham.tenSP : "Không rõ")</td>
+                            <td>@item.SoLo</td>
+                            <td>@item.HanSD.ToString("dd/MM/yyyy")</td>
+                            <td>@item.SoLuong</td>
+                            <td class="text-end">@item.GiaNhap.ToString("N0", culture) VND</td>
+                            <td class="text-end">@thanhTien.ToString("N0", culture) VND</td>
+                        </tr>
+                        stt++;
+                    }
+                    <tr>
+                        <td colspan="7" class="text-end fw-bold">TỔNG CỘNG:</td>
+                        <td class="text-end fw-bold text-danger">@tongCong.ToString("N0", culture) VND</td>
+                    </tr>
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center">Phiếu này chưa có chi tiết sản phẩm.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="@Url.Action("Index")" class="btn btn-secondary">Quay lại danh sách</a>
+
+    @if (Model.TrangThai == "Chờ duyệt" && canApprove) // Chỉ hiện khi chờ duyệt VÀ có quyền
+    {
+        // Nút Duyệt
+        using (Html.BeginForm("Approve", "WarehouseReceipt", new { id = Model.MaPhieuNhap, area = "Admin" }, FormMethod.Post, new { @class = "d-inline" }))
+        {
+            <button type="submit" class="btn btn-primary" onclick="return confirm('Xác nhận duyệt phiếu này và cập nhật tồn kho?')">Duyệt Phiếu</button>
+        }
+
+        // Nút Từ chối (Modal trigger)
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+            Từ chối
+        </button>
+    }
+</div>
+
+
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("Reject", "WarehouseReceipt", new { id = Model.MaPhieuNhap }, FormMethod.Post))
+            {
+                <div class="modal-header"><h5 class="modal-title">Lý do từ chối</h5></div>
+                <div class="modal-body">
+                    <textarea name="lyDo" class="form-control" required placeholder="Nhập lý do từ chối..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Xác nhận từ chối</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

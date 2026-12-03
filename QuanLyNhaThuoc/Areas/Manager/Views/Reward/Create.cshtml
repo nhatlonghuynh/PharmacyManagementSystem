@@ -1,0 +1,78 @@
+﻿@model QuanLyNhaThuoc.Models.ItemReward
+
+@{
+    ViewBag.Title = "Thêm Quà Thưởng Mới";
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-warning text-dark text-center py-3">
+                    <h5 class="mb-0 fw-bold text-uppercase"><i class="bi bi-gift me-2"></i>@ViewBag.Title</h5>
+                </div>
+
+                <div class="card-body p-4">
+                    @using (Html.BeginForm("Create", "Reward", new { area = "Manager" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.TenQua, new { @class = "form-label fw-bold" })
+                            @Html.TextBoxFor(m => m.TenQua, new { @class = "form-control", placeholder = "Ví dụ: Gấu bông, Voucher 50k..." })
+                            @Html.ValidationMessageFor(m => m.TenQua, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(m => m.DiemYeuCau, new { @class = "form-label fw-bold" })
+                                <div class="input-group">
+                                    @Html.TextBoxFor(m => m.DiemYeuCau, new { @class = "form-control", type = "number", min = "0" })
+                                    <span class="input-group-text">Điểm</span>
+                                </div>
+                                @Html.ValidationMessageFor(m => m.DiemYeuCau, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(m => m.SoLuong, new { @class = "form-label fw-bold" })
+                                @Html.TextBoxFor(m => m.SoLuong, new { @class = "form-control", type = "number", min = "1" })
+                                @Html.ValidationMessageFor(m => m.SoLuong, "", new { @class = "text-danger small" })
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Hình ảnh quà tặng</label>
+                            <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                        </div>
+
+                        <hr />
+
+                        <div class="mb-4 bg-light p-3 rounded border">
+                            <label class="form-label fw-bold text-primary">
+                                <i class="bi bi-ticket-perforated me-1"></i> Liên kết Phiếu Giảm Giá (Nếu có)
+                            </label>
+                            <p class="small text-muted mb-2">
+                                Nếu quà này là một Voucher giảm giá, hãy chọn mã phiếu tương ứng bên dưới.
+                                Nếu là hiện vật (cốc, áo, gấu...), vui lòng chọn "Không áp dụng".
+                            </p>
+
+                            @Html.DropDownListFor(m => m.MaPhieuGiamGia,
+                                (SelectList)ViewBag.Coupons,
+                                "--- Không áp dụng (Quà hiện vật) ---",
+                                new { @class = "form-select border-primary" })
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary fw-bold shadow-sm">
+                                <i class="bi bi-plus-circle me-2"></i> Tạo quà thưởng
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Quay lại danh sách</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

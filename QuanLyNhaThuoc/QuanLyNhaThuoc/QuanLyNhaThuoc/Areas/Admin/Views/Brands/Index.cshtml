@@ -1,0 +1,24 @@
+﻿@model List<QuanLyNhaThuoc.Models.Brands>
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
+}
+
+<table class="table">
+    <tr>
+        <th>Mã nhà cung cấp</th>
+        <th>Tên nhà cung cấp</th>
+        <th>Địa chỉ</th>
+        <th>Số điện thoại</th>
+    </tr>
+    @foreach(var item in Model)
+            {
+                <tr>
+                    <td>@item.maNCC</td>
+                    <td>@item.tenNCC</td>
+                    <td>@item.diaChi</td>
+                    <td>@item.SDT</td>
+                </tr>
+            }
+</table>

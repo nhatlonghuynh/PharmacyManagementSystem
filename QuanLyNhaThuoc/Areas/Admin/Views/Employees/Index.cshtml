@@ -2,14 +2,21 @@
 
 @{
     ViewBag.Title = "Quản lý nhân viên";
-    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
+    }
+    else
+    {
+        Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+    }
 }
 
 <div class="container mt-4">
     <h2 class="text-center mb-4">@ViewBag.Title</h2>
 
     <div class="d-flex justify-content-end mb-3">
-        <a href="~/Admin/Account/Create_Emloyee" class="btn btn-primary">
+        <a href="~/Admin/Account/Create_Employee" class="btn btn-primary">
             <i class="bi bi-plus-circle"></i> Thêm nhân viên mới
         </a>
     </div>
@@ -22,7 +29,6 @@
                     <th>Họ và tên</th>
                     <th>Email</th>
                     <th>Địa chỉ</th>
-                    <th>Thành phố</th>
                     <th>Ngày sinh</th>
                     <th>Số điện thoại</th>
                     <th>Chức vụ</th>
@@ -35,13 +41,22 @@
                         <td>@user.Name</td>
                         <td>@user.Email</td>
                         <td>@user.Address</td>
-                        <td>@user.City</td>
                         <td>@(user.BirthDay.HasValue ? user.BirthDay.Value.ToString("dd/MM/yyyy") : "")</td>
                         <td>@user.PhoneNumber</td>
                         <td>
                             @string.Join(", ", user.Roles.Select(r =>
-                                r == "Seller" ? "Nhân viên bán hàng" :
-                                r == "Manager" ? "Nhân viên kho" : r))
+                                r == "Seller_Staff" ? "Nhân viên bán hàng" :
+                                r == "Warehouse_Staff" ? "Thủ kho" :
+                                r == "Manager" ? "Quản lý" : r))
+                        </td>
+                        <td>
+                            @using (Html.BeginForm("ChangePassword", "Account", new { area = "Admin", id = user.Id }, FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-warning btn-sm">
+                                <i class="bi bi-shield-lock"></i> Đổi mật khẩu
+                            </button>
+                            }
                         </td>
                         <td>                                                       
                             @using (Html.BeginForm("Delete", "Account", new { area = "Admin", id = user.Id }, FormMethod.Post, new { onsubmit = "return confirm('Bạn có chắc chắn muốn xóa nhân viên này không?');" }))

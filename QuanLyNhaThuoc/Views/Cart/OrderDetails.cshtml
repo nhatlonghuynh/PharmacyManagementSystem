@@ -1,0 +1,129 @@
+﻿@model QuanLyNhaThuoc.Models.Order
+
+@{
+    ViewBag.Title = "Chi tiết đơn hàng #" + Model.MaHD;
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="text-primary fw-bold text-uppercase">
+            <i class="fas fa-file-invoice me-2"></i>Chi tiết đơn hàng #@Model.MaHD
+        </h3>
+        <a href="@Url.Action("History", "Cart")" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Quay lại lịch sử
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-light fw-bold text-dark">
+            <i class="fas fa-info-circle me-1"></i> Thông tin chung
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 border-end">
+                    <p class="mb-2"><strong>Ngày đặt hàng:</strong> @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+
+                    @* Hiển thị Ngày duyệt nếu có *@
+                    @if (Model.NgayDuyet.HasValue)
+                    {
+                        <p class="mb-2"><strong>Ngày duyệt:</strong> @Model.NgayDuyet.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                    }
+
+                    <p class="mb-2">
+                        <strong>Trạng thái:</strong>
+                        @{
+                            string badgeClass = "bg-secondary";
+                            if (Model.TrangThai == "Chờ duyệt") { badgeClass = "bg-warning text-dark"; }
+                            else if (Model.TrangThai == "Đã duyệt") { badgeClass = "bg-primary"; }
+                            else if (Model.TrangThai == "Hoàn thành") { badgeClass = "bg-success"; }
+                            else if (Model.TrangThai == "Đã hủy") { badgeClass = "bg-danger"; }
+                        }
+                        <span class="badge @badgeClass">@Model.TrangThai</span>
+                    </p>
+                </div>
+
+                <div class="col-md-6 ps-md-4">
+                    <p class="mb-2">
+                        <strong>Người duyệt:</strong>
+                        @if (!string.IsNullOrEmpty(Model.NguoiDuyet))
+                        {
+                            <span class="text-primary fw-bold">@Model.NguoiDuyet</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted fst-italic">--- (Chưa duyệt) ---</span>
+                        }
+                    </p>
+
+                    <p class="mb-2">
+                        <strong>Ghi chú:</strong>
+                        <span class="text-muted">@(string.IsNullOrEmpty(Model.GhiChu) ? "Không có ghi chú" : Model.GhiChu)</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-info text-white fw-bold">
+            <i class="fas fa-box-open me-1"></i> Danh sách sản phẩm
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Sản phẩm</th>
+                            <th class="text-center">Hình ảnh</th>
+                            <th class="text-center">ĐVT</th>
+                            <th class="text-center">Số lượng</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-end pe-4">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderDetails)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold">
+                                    @(item.Product != null ? item.Product.tenSP : "Sản phẩm ngừng kinh doanh")
+                                </td>
+                                <td class="text-center">
+                                    @if (item.Product != null)
+                                    {
+                                        <img src="@Url.Content("~/Images/" + (string.IsNullOrEmpty(item.Product.anh) ? "default.png" : item.Product.anh))"
+                                             alt="SP" class="rounded border" style="width:60px; height:60px; object-fit: cover;" />
+                                    }
+                                </td>
+                                <td class="text-center">@(item.Product != null ? item.Product.donVi : "-")</td>
+                                <td class="text-center">@item.SoLuong</td>
+                                <td class="text-end">@item.DonGia.ToString("N0") ₫</td>
+                                <td class="text-end pe-4 fw-bold text-dark">
+                                    @string.Format("{0:N0} ₫", item.DonGia * item.SoLuong)
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td colspan="5" class="text-end fw-bold py-3 fs-5">TỔNG CỘNG:</td>
+                            <td class="text-end fw-bold text-danger py-3 fs-5 pe-4">
+                                @Model.TongTien.ToString("N0") ₫
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.TrangThai == "Đã duyệt" && Model.TrangThaiThanhToan == "Chưa thanh toán")
+    {
+        <div class="text-end mt-4">
+            <a href="@Url.Action("Payment", "Cart", new { id = Model.MaHD })" class="btn btn-danger btn-lg shadow">
+                <i class="fas fa-credit-card me-2"></i> Tiến hành thanh toán
+            </a>
+        </div>
+    }
+</div>

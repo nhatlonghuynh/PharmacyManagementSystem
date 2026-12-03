@@ -4,243 +4,272 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewBag.Title</title>
+    <title>Admin - @ViewBag.Title</title>
 
-    <!-- Bootstrap & Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
-        body, html {
-            margin: 0;
-            padding: 0;
+        :root {
+            --sidebar-width: 260px;
+            --sidebar-bg: #212529;
+            --sidebar-color: #aeb9be;
+            --sidebar-active-color: #ffffff;
+            --accent-color: #dc3545; /* Bootstrap Danger Red - Admin Theme */
+            --link-hover-bg: rgba(255, 255, 255, 0.1);
+            --header-height: 64px;
+        }
+
+        body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            scroll-behavior: smooth;
+            background-color: #f8f9fa;
+            padding-top: var(--header-height);
         }
 
-        /* Navbar */
-        .navbar {
-            transition: background-color 0.3s ease, box-shadow 0.3s ease;
-            background-color: rgba(0, 0, 0, 0.5);
+        /* --- Sidebar Styling --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-color);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 0;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 1040;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
         }
 
-            .navbar .nav-link {
-                color: #fff !important;
-                font-weight: 500;
-                transition: color 0.3s;
-            }
-
-                .navbar .nav-link:hover {
-                    color: #ffc107 !important;
-                }
-
-        .navbar-brand {
-            color: #ffc107 !important;
-            letter-spacing: 1px;
-        }
-
-        .search-section form input {
-            border-radius: 20px;
-        }
-
-        /* Hero */
-        .hero {
-            position: relative;
-            height: 60vh;
-            background: url('https://images.unsplash.com/photo-1655913197738-6a96ae5e9664?crop=entropy&cs=srgb&fm=jpg&q=85') center/cover no-repeat;
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: var(--header-height);
+            background-color: #1a1e21;
             color: #fff;
+            text-decoration: none;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #343a40;
         }
 
-            .hero .overlay {
-                position: absolute;
-                inset: 0;
-                background: rgba(0, 0, 0, 0.5);
-            }
-
-            .hero .hero-content {
-                position: relative;
-                z-index: 2;
-            }
-
-        /* Card Product */
-        .product-card {
-            border-radius: 12px;
-            overflow: hidden;
-            transition: transform 0.3s, box-shadow 0.3s;
+        .sidebar .nav-link {
+            color: var(--sidebar-color);
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            border-left: 4px solid transparent;
+            transition: all 0.2s ease-in-out;
         }
 
-            .product-card:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            .sidebar .nav-link:hover {
+                background-color: var(--link-hover-bg);
+                color: var(--sidebar-active-color);
             }
 
-            .product-card img {
-                object-fit: cover;
-                height: 200px;
+            .sidebar .nav-link.active {
+                background-color: rgba(220, 53, 69, 0.15); /* Tint red background */
+                color: #ff6b6b; /* Lighter red text */
+                border-left-color: #ff6b6b;
             }
 
-        /* Footer */
-        footer {
-            background-color: #212529;
-            color: #ddd;
-            padding: 50px 0 20px;
+            .sidebar .nav-link i {
+                font-size: 1.2rem;
+                width: 24px;
+                text-align: center;
+                margin-right: 10px;
+            }
+
+        /* Submenu */
+        .sidebar .dropdown-toggle::after {
+            margin-left: auto;
         }
 
-            footer h5 {
-                color: #ffc107;
-                margin-bottom: 1rem;
+        .sidebar .collapse {
+            background-color: rgba(0,0,0,0.2);
+        }
+
+            .sidebar .collapse .nav-link {
+                padding-left: 50px;
+                font-size: 0.9rem;
             }
 
-            footer a {
-                color: #ccc;
-                text-decoration: none;
-                transition: color 0.2s;
-            }
+        /* --- Top Navbar --- */
+        .admin-navbar {
+            height: var(--header-height);
+            background-color: #ffffff;
+            border-bottom: 1px solid #dee2e6;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            z-index: 1030;
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.3s;
+        }
 
-                footer a:hover {
-                    color: #ffc107;
-                }
+        /* --- Main Content --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: calc(100vh - var(--header-height));
+            transition: margin-left 0.3s;
+        }
 
-        .footer-bottom {
-            border-top: 1px solid #444;
-            margin-top: 30px;
-            padding-top: 15px;
-            text-align: center;
-            font-size: 0.9rem;
-            color: #aaa;
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
         }
     </style>
 </head>
 <body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="~/Admin/Index">ADMIN</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
 
-            <div class="collapse navbar-collapse justify-content-end" id="navbarSupportedContent">
-                <ul class="navbar-nav align-items-center mb-2 mb-lg-0">
-                    <li class="nav-item mx-2">
-                        <a class="nav-link active" aria-current="page" href="#">Trang chủ</a>
-                    </li>
-                    <li class="nav-item mx-2">
-                        <a class="nav-link" href="~/Admin/Products">Sản phẩm</a>
-                    </li>
-                    <li class="nav-item mx-2">
-                        <a class="nav-link" href="~/Admin/Employees">Nhân Viên</a>
-                    </li>
-                    <li class="nav-item mx-2">
-                        <a class="nav-link" href="~/Admin/Brands">Nhà Cung Cấp</a>
-                    </li>
-                    <li class="nav-item dropdown mx-2">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                           aria-expanded="false">Thông tin khác</a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="~/Admin/Categories">Loại sản phẩm</a></li>
-                            <li><a class="dropdown-item" href="#">Khách Hàng</a></li>
-                            <li><a class="dropdown-item" href="~/Admin/Promotion">Khuyến mãi</a></li>
-                            <li><a class="dropdown-item" href="#">Phần thưởng</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="#"></a></li>
-                        </ul>
-                    </li>
-                    <!--<li class="nav-item ms-3">
-        <a class="nav-link" href="/Account/Login" title="Đăng nhập">
-            <i class="bi bi-person-circle fs-4"></i>
+    <div class="sidebar">
+        <a class="sidebar-brand" href="@Url.Action("Index", "Home", new { area = "Admin" })">
+            <i class="bi bi-gear-fill me-2"></i> QUẢN TRỊ VIÊN
         </a>
-    </li>-->
-                    <li class="nav-item dropdown ms-3">
-                        @if (!Request.IsAuthenticated)
+
+        <div class="py-3">
+            <small class="text-uppercase text-muted px-4 fw-bold" style="font-size: 0.75rem;">Hệ thống</small>
+            <ul class="nav flex-column mt-2 mb-3">
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Home" ? "active" : "")"
+                       href="@Url.Action("Index", "Home", new { area = "Admin" })">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Employees" ? "active" : "")"
+                       href="@Url.Action("Index", "Employees", new { area = "Admin" })">
+                        <i class="bi bi-people-fill"></i> Quản lý Nhân sự (HR)
+                    </a>
+                </li>
+                @*<li class="nav-item">
+                    <a class="nav-link" href="#">
+                        <i class="bi bi-shield-lock"></i> Phân quyền (Roles)
+                    </a>
+                </li>*@
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Backup" ? "active" : "")"
+                       href="@Url.Action("Index", "Backup", new { area = "Admin" })">
+                        <i class="bi bi-database-gear"></i> Sao lưu & Phục hồi
+                    </a>
+                </li>
+            </ul>
+
+            <small class="text-uppercase text-muted px-4 fw-bold" style="font-size: 0.75rem;">Dữ liệu nền tảng</small>
+            <ul class="nav flex-column mt-2 mb-3">
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Products" ? "active" : "")"
+                       href="@Url.Action("Index", "Products", new { area = "Admin" })">
+                        <i class="bi bi-box-seam"></i> Tất cả Sản phẩm
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Categories" ? "active" : "")"
+                       href="@Url.Action("Index", "Categories", new { area = "Admin" })">
+                        <i class="bi bi-tags"></i> Danh mục
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Brands" ? "active" : "")"
+                       href="@Url.Action("Index", "Brands", new { area = "Admin" })">
+                        <i class="bi bi-buildings"></i> Nhà cung cấp
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Customer" ? "active" : "")"
+                       href="@Url.Action("Index", "Customer", new { area = "Admin" })">
+                        <i class="bi bi-person-lines-fill"></i> Khách hàng
+                    </a>
+                </li>
+            </ul>
+
+            <small class="text-uppercase text-muted px-4 fw-bold" style="font-size: 0.75rem;">Báo cáo</small>
+            <ul class="nav flex-column mt-2 pb-5">
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Report" ? "active" : "")"
+                       href="@Url.Action("Index", "Report", new { area = "Admin" })">
+                        <i class="bi bi-pie-chart-fill"></i> Thống kê doanh thu
+                    </a>
+                </li>
+                @*<li class="nav-item">
+                    <a class="nav-link" href="#">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> Xuất Log hệ thống
+                    </a>
+                </li>*@
+            </ul>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand navbar-light fixed-top admin-navbar">
+        <div class="container-fluid">
+            <button class="btn border-0 d-lg-none" id="sidebarToggle"><i class="bi bi-list fs-4"></i></button>
+
+            <div class="collapse navbar-collapse justify-content-end">
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item me-3">
+                        <a class="nav-link text-secondary position-relative" href="#">
+                            <i class="bi bi-bell fs-5"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
+                                <span class="visually-hidden">New alerts</span>
+                            </span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        @if (Request.IsAuthenticated)
                         {
-                            <!-- Nếu chưa đăng nhập -->
-                            <a class="nav-link" href="@Url.Action("Login", "Account")" title="Đăng nhập">
-                                <i class="bi bi-person-circle fs-4"></i>
+                            <a class="nav-link dropdown-toggle d-flex align-items-center text-dark" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="bg-danger text-white rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 35px; height: 35px;">
+                                    <i class="bi bi-person-fill-gear"></i>
+                                </div>
+                                <span class="fw-semibold d-none d-sm-block">@User.Identity.GetUserName()</span>
                             </a>
-                        }
-                        else
-                        {
-                            <!-- Nếu đã đăng nhập -->
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-person-circle fs-4"></i>
-                                <span class="ms-1">@User.Identity.GetUserName()</span>
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow" aria-labelledby="userDropdown">
+                                <li><span class="dropdown-header">Tài khoản Admin</span></li>
                                 <li>
-                                    <a class="dropdown-item" href="@Url.Action("Profile", "Account")">Cập nhật thông tin</a>
+                                    <a class="dropdown-item" href="@Url.Action("Index", "Home", new {area = ""})">
+                                        <i class="bi bi-shop me-2 text-danger"></i> Về trang bán hàng
+                                    </a>
                                 </li>
                                 <li><hr class="dropdown-divider" /></li>
                                 <li>
-                                    @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutForm" }))
+                                    @using (Html.BeginForm("Logout", "Account", new { area = "" }, FormMethod.Post, new { id = "logoutForm" }))
                                     {
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" class="dropdown-item">Đăng xuất</button>
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-box-arrow-right me-2"></i> Đăng xuất
+                                        </button>
                                     }
                                 </li>
                             </ul>
                         }
-                    </li>
-                    <li class="nav-item ms-3">
-                        <form class="d-flex" role="search">
-                            <input class="form-control me-2" type="search" placeholder="Tìm kiếm..." aria-label="Search">
-                            <button class="btn btn-outline-warning" type="submit">Tìm</button>
-                        </form>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Hero -->
-    <section class="hero d-flex align-items-center justify-content-center text-center">
-        <div class="overlay"></div>
-        <div class="hero-content">
-            <h1 class="display-5 fw-bold">Chăm sóc sức khỏe toàn diện</h1>
-            <p class="lead mb-4">Nhà Thuốc – Uy tín và chất lượng cho mọi gia đình</p>
-            <a href="#" class="btn btn-warning btn-lg text-dark fw-semibold">Xem sản phẩm</a>
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-dark mb-0">@ViewBag.Title</h3>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-danger">Admin</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@ViewBag.Title</li>
+                </ol>
+            </nav>
         </div>
-    </section>
 
-    <!-- Render Body -->
-    <div class="container my-5">
-        @RenderBody()
+        <div class="card shadow-sm p-4 bg-white">
+            @RenderBody()
+        </div>
     </div>
 
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="row gy-4">
-                <div class="col-md-4">
-                    <h5>Về Nhà Thuốc</h5>
-                    <p>Chúng tôi cam kết mang đến sản phẩm y dược chính hãng, đảm bảo chất lượng và dịch vụ tận tâm nhất.</p>
-                </div>
-                <div class="col-md-4">
-                    <h5>Liên hệ</h5>
-                    <p><i class="bi bi-telephone"></i> 0123 456 789</p>
-                    <p><i class="bi bi-envelope"></i> info@nhathuoc.com</p>
-                    <p><i class="bi bi-geo-alt"></i> 123 Đường Sức Khỏe, Quận 1, TP.HCM</p>
-                </div>
-                <div class="col-md-4">
-                    <h5>Kết nối với chúng tôi</h5>
-                    <div class="d-flex gap-3">
-                        <a href="#"><i class="bi bi-facebook fs-4"></i></a>
-                        <a href="#"><i class="bi bi-instagram fs-4"></i></a>
-                        <a href="#"><i class="bi bi-youtube fs-4"></i></a>
-                        <a href="#"><i class="bi bi-twitter fs-4"></i></a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="footer-bottom mt-4">
-                &copy; 2025 Nhà Thuốc — Uy tín và chất lượng cho mọi gia đình.
-            </div>
-        </div>
-    </footer>
-
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @RenderSection("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,241 @@
+﻿@model QuanLyNhaThuoc.Models.Order
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Hóa Đơn #@Model.MaHD</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .invoice-box {
+            max-width: 800px;
+            margin: auto;
+            padding: 30px;
+            border: 1px solid #eee;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        .company-info h2 {
+            margin: 0 0 5px 0;
+            color: #2c3e50;
+            text-transform: uppercase;
+        }
+
+        .invoice-title h1 {
+            margin: 0;
+            color: #e74c3c;
+            font-size: 24px;
+            text-transform: uppercase;
+            text-align: right;
+        }
+
+        /* Info */
+        .info-group {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .info-col {
+            width: 48%;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #555;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background-color: #2c3e50;
+            color: white;
+            text-align: left;
+            padding: 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        /* Totals */
+        .total-section {
+            width: 40%;
+            margin-left: auto;
+            margin-top: 20px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+        }
+
+        .grand-total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e74c3c;
+            border-top: 2px solid #333;
+            padding-top: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 12px;
+            color: #777;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-box">
+        <div class="header">
+            <div class="company-info">
+                <h2>NHÀ THUỐC</h2>
+                <div>Địa chỉ: 123 Đường ABC, Quận 1, TP.HCM</div>
+                <div>Hotline: 1900 1234</div>
+            </div>
+            <div class="invoice-title">
+                <h1>HÓA ĐƠN BÁN HÀNG</h1>
+                <div>Mã hóa đơn: <strong>#@Model.MaHD</strong></div>
+                <div>Ngày: @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</div>
+                <div>Thu ngân: @(string.IsNullOrEmpty(Model.NguoiDuyet) ? "Admin" : Model.NguoiDuyet)</div>
+            </div>
+        </div>
+
+        <div class="info-group">
+            <div class="info-col">
+                <span class="info-label">THÔNG TIN KHÁCH HÀNG</span>
+                <div>
+                    @if (Model.Customer != null)
+                    {
+                        <strong>Họ tên:</strong> <span>@(Model.Customer.HoTen)</span> <br />
+
+                        if (!string.IsNullOrEmpty(Model.Customer.SoDienThoai))
+                        {
+                            <strong>SĐT:</strong> <span>@Model.Customer.SoDienThoai</span> <br />
+                        }
+                    }
+                    else if (Model.MaKH.HasValue)
+                    {
+                        <strong>Mã KH:</strong> <span>@Model.MaKH</span>
+                    }
+                    else
+                    {
+                        <span>Khách lẻ (Vãng lai)</span>
+                    }
+                </div>
+            </div>
+            <div class="info-col">
+                <span class="info-label">THÔNG TIN ĐƠN HÀNG</span>
+                <div>
+                    <strong>Trạng thái:</strong> @Model.TrangThaiThanhToan <br />
+                    <strong>Ghi chú:</strong> @(string.IsNullOrEmpty(Model.GhiChu) ? "Không có" : Model.GhiChu)
+                </div>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 5%" class="text-center">STT</th>
+                    <th style="width: 45%">Tên Sản Phẩm</th>
+                    <th style="width: 10%" class="text-center">ĐVT</th>
+                    <th style="width: 10%" class="text-center">SL</th>
+                    <th style="width: 15%" class="text-right">Đơn Giá</th>
+                    <th style="width: 15%" class="text-right">Thành Tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.OrderDetails != null && Model.OrderDetails.Any())
+                {
+                    int i = 1;
+                    foreach (var item in Model.OrderDetails)
+                    {
+                        decimal lineTotal = item.SoLuong * item.DonGia;
+
+                        <tr>
+                            <td class="text-center">@i</td>
+                            <td>
+                                @if (item.Product != null)
+                                {
+                                    @item.Product.tenSP
+                                }
+                                else
+                                {
+                                    <span style="color:red">Sản phẩm đã xóa</span>
+                                }
+                            </td>
+                            <td class="text-center">@(item.Product != null ? item.Product.donVi : "-")</td>
+                            <td class="text-center">@item.SoLuong</td>
+                            <td class="text-right">@string.Format("{0:N0}", item.DonGia)</td>
+                            <td class="text-right">@string.Format("{0:N0}", lineTotal)</td>
+                        </tr>
+                        i++;
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center">Không có sản phẩm nào trong hóa đơn này.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="total-section">
+            <div class="total-row grand-total">
+                <span>TỔNG CỘNG:</span>
+                <span>@string.Format("{0:N0}", Model.TongTien) VND</span>
+            </div>
+            @*<div style="text-align: right; font-style:italic; font-size: 11px; margin-top: 5px;">
+                (Giá đã bao gồm VAT)
+            </div>*@
+        </div>
+
+        <div class="footer">
+            <p>Cảm ơn quý khách đã tin tưởng và ủng hộ!</p>
+            <p>Vui lòng kiểm tra kỹ hóa đơn trước khi rời quầy.</p>
+        </div>
+    </div>
+</body>
+</html>

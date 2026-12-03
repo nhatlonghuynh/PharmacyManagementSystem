@@ -1,0 +1,118 @@
+﻿@model QuanLyNhaThuoc.Models.UserViewModel
+@{
+    ViewBag.Title = "Trang cá nhân";
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3>Thông tin cá nhân</h3>
+                </div>
+                <div class="card-body">
+
+                    <!-- Avatar -->
+                    <div class="text-center mb-4">
+                        @if (Model.Gender == "Nam")
+                        {
+                            <img src="~/Images/Avatar/male.jpg"
+                                 class="rounded-circle"
+                                 style="width:120px; height:120px; object-fit:cover;"
+                                 alt="Avatar">
+                        }
+                        else
+                        {
+                            <img src="~/Images/Avatar/Female.jpg"
+                                 class="rounded-circle"
+                                 style="width:120px; height:120px; object-fit:cover;"
+                                 alt="Avatar">
+                        }
+
+
+                    </div>
+
+                    <!-- Thông tin cơ bản -->
+                    <table class="table table-borderless">
+                        <tr>
+                            <th scope="row">Họ tên:</th>
+                            <td>@Model.Name</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Giới tính:</th>
+                            <td>@Model.Gender</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Email:</th>
+                            <td>@Model.Email</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Số điện thoại:</th>
+                            <td>@Model.PhoneNumber</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Địa chỉ:</th>
+                            <td>@Model.Address, @Model.City</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Ngày sinh:</th>
+                            <td>
+                                @(Model.BirthDay.HasValue
+                                    ? Model.BirthDay.Value.ToString("dd/MM/yyyy")
+                                    : "")
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Vai trò:</th>
+                            <td>
+                                @if (Model.Roles != null && Model.Roles.Any())
+                                {
+                                    var displayRoles = Model.Roles.Select(r =>
+                                    {
+                                        switch (r)
+                                        {
+                                            case "Customer":
+                                                return "Khách hàng";
+                                            case "Manager":
+                                                return "Quản lý kho";
+                                            case "Seller":
+                                                return "Nhân viên bán hàng";
+                                            case "Admin":
+                                                return "Quản trị viên";
+                                            default:
+                                                return r; // giữ nguyên nếu chưa map
+                                        }
+                                    });
+
+                                    <span class="badge bg-success">@string.Join(", ", displayRoles)</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Chưa có role</span>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Nút Edit -->
+                    <div class="text-center mt-4">
+                        <a href="@Url.Action("Edit", "Profile")" class="btn btn-outline-primary">
+                            Chỉnh sửa thông tin
+                        </a>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="@Url.Action("ChangePassword", "Profile")" class="btn btn-outline-primary">
+                            Đổi mật khẩu
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

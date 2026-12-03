@@ -1,0 +1,17 @@
+﻿
+@{
+    ViewBag.Title = "Tìm kiếm thuốc với toa thuốc";
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+}
+
+<h2 class="text-center", style="color:blue">@ViewBag.Title</h2>
+
+@using (Html.BeginForm("UploadPrescription", "Cart", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    <div class="mb-3">
+        <label>Chọn file toa thuốc (JPG, PNG, PDF)</label>
+        <input type="file" name="file" class="form-control" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Tải lên và thêm vào giỏ</button>
+}

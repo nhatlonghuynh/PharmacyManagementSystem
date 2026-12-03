@@ -9,6 +9,7 @@
 </h3>
 @using (Html.BeginForm("Login", "Account", FormMethod.Post))
 {
+    @Html.AntiForgeryToken()
     <div class="row">
         <div>
             @Html.Label("Tên đăng nhập")
@@ -21,7 +22,7 @@
     </div>
     <div class="row">
         <div class="col-md-12">
-            @Html.ValidationSummary("",new { @class = "text-danger small" })
+            @Html.ValidationSummary("", new { @class = "text-danger small" })
         </div>
     </div>
     <div class="d-grid mt-4">
@@ -31,7 +32,7 @@
     </div>
     <div class="text-center mt-3">
         <small>
-            <a href="#" class="text-decoration-none fw-semibold text-danger">
+            <a href="/Account/ForgotPassword" class="text-decoration-none fw-semibold text-danger">
                 Quên mật khẩu
             </a>
             <a>/</a>

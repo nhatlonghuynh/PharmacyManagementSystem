@@ -1,0 +1,110 @@
+﻿@model IEnumerable<QuanLyNhaThuoc.Models.WarehouseReceipt>
+@{ 
+    ViewBag.Title = "Quản lý nhập hàng"; 
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml"; 
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center bg-primary text-white">
+        <h5 class="m-0 font-weight-bold"><i class="fas fa-tasks me-2"></i>Phê Duyệt Nhập Kho</h5>
+    </div>
+    <div class="card-body">
+        @if (TempData["Success"] != null)
+        {<div class="alert alert-success">@TempData["Success"]</div>}
+        @if (TempData["Error"] != null)
+        {<div class="alert alert-danger">@TempData["Error"]</div>}
+        @if (TempData["Warning"] != null)
+        {<div class="alert alert-warning">@TempData["Warning"]</div>}
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="dataTable">
+                <thead class="bg-light text-dark">
+                    <tr>
+                        <th>Mã Phiếu</th>
+                        <th>Thông Tin Nhập</th>
+                        <th>Người Lập</th>
+                        <th>Từ Đề Xuất</th>
+                        <th class="text-center">Trạng Thái</th>
+                        <th class="text-center">Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        bool isPending = item.TrangThai == "Chờ duyệt";
+                        string statusClass = isPending ? "bg-warning text-dark" : (item.TrangThai == "Hoàn tất" ? "bg-success" : "bg-danger");
+
+                        <tr>
+                            <td class="fw-bold">#@item.MaPhieuNhap</td>
+                            <td>
+                                <div><i class="far fa-calendar-alt text-muted"></i> Ngày nhập: @item.NgayNhapHang.ToString("dd/MM/yyyy")</div>
+                                <small class="text-muted">Lập ngày: @item.NgayLap.ToString("dd/MM/yyyy HH:mm")</small>
+                            </td>
+                            <td><span class="fw-bold text-primary">@item.NguoiLap</span></td>
+                            <td>
+                                @if (item.MaPhieuDeXuat.HasValue)
+                                {
+                                    <a href="@Url.Action("Details", "PurchaseRequest", new { id = item.MaPhieuDeXuat })" class="badge bg-info text-decoration-none">
+                                        #@item.MaPhieuDeXuat
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted fst-italic">Trực tiếp</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <span class="badge @statusClass p-2">@item.TrangThai</span>
+                            </td>
+                            <td class="text-center">
+                                <a href="@Url.Action("Details", new { id = item.MaPhieuNhap })" class="btn btn-info btn-sm" title="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+
+                                @if (isPending)
+                                {
+                                    using (Html.BeginForm("Approve", "WarehouseReceipt", FormMethod.Post, new { @class = "d-inline" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.MaPhieuNhap" />
+                                        <button type="submit" class="btn btn-success btn-sm" title="Duyệt & Nhập kho" onclick="return confirm('Xác nhận duyệt phiếu này? Tồn kho sẽ được cập nhật ngay lập tức.');">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    }
+
+                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal-@item.MaPhieuNhap" title="Từ chối">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+
+                                    <div class="modal fade" id="rejectModal-@item.MaPhieuNhap" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header bg-danger text-white">
+                                                    <h5 class="modal-title">Từ chối phiếu nhập #@item.MaPhieuNhap</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                @using (Html.BeginForm("Reject", "WarehouseReceipt", FormMethod.Post))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <div class="modal-body text-start">
+                                                        <input type="hidden" name="id" value="@item.MaPhieuNhap" />
+                                                        <label class="form-label fw-bold">Lý do từ chối:</label>
+                                                        <textarea name="lyDo" class="form-control" rows="3" required placeholder="Nhập lý do (VD: Sai số lượng, hàng hỏng...)"></textarea>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                                                        <button type="submit" class="btn btn-danger">Xác nhận Từ chối</button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

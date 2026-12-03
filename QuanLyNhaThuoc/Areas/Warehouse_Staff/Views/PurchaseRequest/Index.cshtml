@@ -1,0 +1,76 @@
+﻿@model IEnumerable<QuanLyNhaThuoc.Models.PurchaseRequest>
+@{
+    ViewBag.Title = "Danh Sách Phiếu Đề Xuất";
+    if (User.IsInRole("Manager"))
+    {
+        Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+    }
+    else 
+    {
+        Layout = "~/Areas/Warehouse_Staff/Views/Shared/WarehouseStaff_LayoutPage1.cshtml";
+    }
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 font-weight-bold text-primary">Quản Lý Đề Xuất Nhập Hàng</h5>
+        <a href="@Url.Action("Create")" class="btn btn-success btn-sm shadow-sm"><i class="fas fa-plus"></i> Tạo Đề Xuất Mới</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="bg-light text-dark">
+                    <tr>
+                        <th>Mã Phiếu</th>
+                        <th>Người Lập / Ngày Lập</th>
+                        <th>Nhà Cung Cấp</th>
+                        <th>Tổng Tiền DK</th>
+                        <th class="text-center">Trạng Thái</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        string badgeClass = "bg-secondary";
+                        if (item.TrangThai == "Đã duyệt") { badgeClass = "bg-success"; }
+                        else if (item.TrangThai == "Chờ duyệt") { badgeClass = "bg-warning text-dark"; }
+                        else if (item.TrangThai == "Từ chối") { badgeClass = "bg-danger"; }
+
+                        <tr class="@(item.TrangThai == "Chờ duyệt" ? "table-warning" : "")">
+                            <td class="fw-bold">#@item.MaPhieuDeXuat</td>
+                            <td>
+                                <div class="fw-bold">@item.NguoiLap</div>
+                                <small class="text-muted">@item.NgayLap.ToString("dd/MM/yyyy HH:mm")</small>
+                            </td>
+                            <td>@(item.NhaCungCap?.tenNCC ?? "N/A")</td>
+                            <td class="text-success fw-bold">@string.Format("{0:N0}", item.TongTienDuKien)</td>
+                            <td class="text-center">
+                                <span class="badge @badgeClass p-2 rounded">@item.TrangThai</span>
+                                @if (item.TrangThai == "Đã duyệt")
+                                {
+                                    <div class="small mt-1 text-muted">Duyệt: @item.NgayDuyet.Value.ToString("dd/MM")</div>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (item.TrangThai == "Đã duyệt" && User.IsInRole("Warehouse_Staff"))
+                                {
+                                    <form action="@Url.Action("SendMailToSupplier", "PurchaseRequest")" method="post" class="d-inline">
+                                        @Html.Hidden("id", item.MaPhieuDeXuat)
+                                        <button type="submit" class="btn btn-warning fw-bold text-dark shadow-sm"
+                                                onclick="return confirm('Bạn có chắc muốn gửi Email đơn hàng này cho Nhà cung cấp không?');">
+                                            <i class="bi bi-envelope-fill me-1"></i> Gửi Email Đặt Hàng
+                                        </button>
+                                    </form>
+                                }
+                                <a href="@Url.Action("Details", new { id = item.MaPhieuDeXuat })" class="btn btn-info btn-sm" title="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

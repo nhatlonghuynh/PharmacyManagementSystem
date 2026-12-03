@@ -1,0 +1,14 @@
+﻿
+@{
+    ViewBag.Title = "Thanh toán thành công";
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+}
+
+<div class="alert alert-success text-center mt-5">
+    <h3><i class="fas fa-check-circle"></i> Thanh toán thành công!</h3>
+    <p>Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đang được xử lý.</p>
+    <a href="@Url.Action("Index", "Product")" class="btn btn-outline-success mt-3">
+        Tiếp tục mua hàng
+    </a>
+</div>
+

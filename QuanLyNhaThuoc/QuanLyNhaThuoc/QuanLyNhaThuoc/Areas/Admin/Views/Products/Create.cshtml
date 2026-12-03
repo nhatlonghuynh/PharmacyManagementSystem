@@ -1,0 +1,123 @@
+﻿@model QuanLyNhaThuoc.Models.Products
+
+@{
+    ViewBag.Title = "Thêm sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
+}
+
+<h2 class="text-center">@ViewBag.Title</h2>
+
+@using (Html.BeginForm("Create", "Products", new { area = "Admin" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    <div class="row my-2">
+        <div class="col-md-2"></div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.tenSP, "Tên sản phẩm")
+            @Html.TextBoxFor(m => m.tenSP, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.tenSP)
+        </div>
+    </div>
+
+    <div class="row my-2">
+        <div class="col-md-2"></div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.CachSD, "Cách sử dụng")
+            @Html.TextBoxFor(m => m.CachSD, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.CachSD)
+        </div>
+    </div>
+
+    <div class="row my-2">
+        <div class="col-md-2"></div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.congDung, "Công dụng")
+            @Html.TextBoxFor(m => m.congDung, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.congDung)
+        </div>
+    </div>
+
+    <div class="row my-2">
+        <div class="col-md-2"></div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.thanhPhan, "Thành phần")
+            @Html.TextBoxFor(m => m.thanhPhan, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.thanhPhan)
+        </div>
+    </div>
+
+    <div class="row my-2">
+        <div class="col-md-2"></div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.hanSD, "Hạn sử dụng")
+            @Html.TextBoxFor(m => m.hanSD, new { @class = "form-control", type = "date" })
+            @Html.ValidationMessageFor(m => m.hanSD)
+        </div>
+    </div>
+
+    <div class="row my-2">
+        <div class="col-md-2"></div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.anh, "Ảnh sản phẩm")
+            <input type="file" name="imageFile" id="imageFile" class="form-control" />
+            @Html.ValidationMessageFor(m => m.anh)
+        </div>
+    </div>
+
+    <div class="row my-2">
+        <div class="col-md-2"></div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.donVi, "Đơn vị")
+            @Html.TextBoxFor(m => m.donVi, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.donVi)
+        </div>
+    </div>
+
+    <div class="row my-2">
+        <div class="col-md-2"></div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.donGia, "Giá")
+            @Html.TextBoxFor(m => m.donGia, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.donGia)
+        </div>
+    </div>
+
+    <div class="row my-2">
+        <div class="col-md-2"></div>
+        <div class="col-md-6">
+            <label for="maLoai">Loại sản phẩm</label>
+            @Html.DropDownListFor(model => model.maLoai, new SelectList(ViewBag.categories, "maLoai", "tenLoai"), "Chọn loại", new { @class = "form-control" })
+            @*<select class="form-control" id="maLoai" name="maLoai">
+            <option value="">Chọn loại sản phẩm</option>
+            @foreach (var cat in ViewBag.categories)
+            {
+                <option value="@cat.maLoai">@cat.tenLoai</option>
+            }
+        </select>*@
+        </div>
+    </div>
+
+    <div class="row my-2">
+        <div class="col-md-2"></div>
+        <div class="col-md-6">
+            <label for="maNCC">Nhà cung cấp</label>
+            @Html.DropDownListFor(model => model.maNCC, new SelectList(ViewBag.brands, "maNCC", "tenNCC"), "Chọn NCC", new { @class = "form-control" })
+            @*<select class="form-control" id="maNCC" name="maNCC">
+            <option value="">Chọn nhà cung cấp</option>
+            @foreach (var brand in ViewBag.brands)
+            {
+                <option value="@brand.maNCC">@brand.tenNCC</option>
+            }
+        </select>*@
+        </div>
+    </div>
+
+    <div class="row my-2">
+        <div class="col-md-2"></div>
+        <div class="col-md-6">
+            <input type="submit" value="Thêm sản phẩm" class="btn btn-primary" />
+        </div>
+    </div>
+}
+
+@Html.ValidationSummary(true, "", new { @class = "text-danger" })
+

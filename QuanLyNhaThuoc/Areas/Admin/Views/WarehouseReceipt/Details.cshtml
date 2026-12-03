@@ -1,0 +1,67 @@
+﻿@model QuanLyNhaThuoc.Models.WarehouseReceipt
+@{
+    ViewBag.Title = "Chi tiết phiếu nhập #" + Model.MaPhieuNhap;
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+
+}
+
+<div class="card shadow">
+    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+        <h5 class="m-0">Chi tiết phiếu nhập #@Model.MaPhieuNhap</h5>
+        <span class="badge bg-light text-dark">@Model.TrangThai</span>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <p><strong>Người lập:</strong> @Model.NguoiLap</p>
+                <p><strong>Ngày nhập hàng:</strong> @Model.NgayNhapHang.ToString("dd/MM/yyyy")</p>
+                <p><strong>Ghi chú:</strong> @(string.IsNullOrEmpty(Model.GhiChu) ? "Không có" : Model.GhiChu)</p>
+            </div>
+            <div class="col-md-6 text-end">
+                @if (Model.NgayDuyet.HasValue)
+                {
+                    <p><strong>Người duyệt:</strong> @Model.NguoiDuyet</p>
+                    <p><strong>Ngày duyệt:</strong> @Model.NgayDuyet.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                }
+            </div>
+        </div>
+
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>Số Lô</th>
+                    <th>Hạn Dùng</th>
+                    <th class="text-center">Số lượng</th>
+                    <th class="text-end">Giá nhập</th>
+                    <th class="text-end">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ decimal tongTien = 0; }
+                @foreach (var item in Model.ChiTietPhieuNhaps)
+                {
+                    tongTien += item.ThanhTien;
+                    <tr>
+                        <td class="fw-bold text-primary">@item.SanPham.tenSP</td>
+                        <td>@item.SoLo</td>
+                        <td>@item.HanSD.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center fw-bold">@item.SoLuong</td>
+                        <td class="text-end">@string.Format("{0:N0}", item.GiaNhap)</td>
+                        <td class="text-end">@string.Format("{0:N0}", item.ThanhTien)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold fs-5">
+                    <td colspan="5" class="text-end">TỔNG CỘNG:</td>
+                    <td class="text-end text-danger">@string.Format("{0:N0}", tongTien) VND</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="mt-3">
+            <a href="@Url.Action("Index")" class="btn btn-secondary">Quay lại danh sách</a>
+        </div>
+    </div>
+</div>

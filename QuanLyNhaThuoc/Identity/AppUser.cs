@@ -1,17 +1,17 @@
-﻿using System;
+﻿using Microsoft.AspNet.Identity.EntityFramework;
+using Microsoft.Owin.BuilderProperties;
+using QuanLyNhaThuoc.Models;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Web;
-using Microsoft.AspNet.Identity.EntityFramework;
-using Microsoft.Owin.BuilderProperties;
 
 namespace QuanLyNhaThuoc.Identity
 {
     public class AppUser : IdentityUser
     {
-        public DateTime? Birthday { get; set; }
-        public string Address {get; set;}
-        public string City {get; set;}
-        public string Name { get; internal set; }
+        public string TenNguoiDung { get; set; }
+        public DateTime NgayTao { get; set; } = DateTime.Now;
     }
 }

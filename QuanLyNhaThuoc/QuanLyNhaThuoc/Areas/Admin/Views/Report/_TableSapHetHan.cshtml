@@ -1,0 +1,28 @@
+﻿@* File: _TableSapHetHanPartial.cshtml *@
+<div class="card shadow mb-4">
+    <div class="card-header bg-danger text-white fw-bold">
+        ⏳ Thuốc sắp hết hạn/ hết hạn
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table table-hover">
+            <thead class="table-danger">
+                <tr>
+                    <th>Tên thuốc</th>
+                    <th>Hạn sử dụng</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ViewBag.SapHetHan != null)
+                {
+                    foreach (var item in ViewBag.SapHetHan)
+                    {
+                        <tr>
+                            <td>@item.tenSP</td>
+                            <td>@(item.hanSD != null ? string.Format("{0:dd/MM/yyyy}", item.hanSD) : "Không có")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

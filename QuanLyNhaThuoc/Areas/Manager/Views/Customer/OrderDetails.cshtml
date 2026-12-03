@@ -1,0 +1,133 @@
+﻿@model QuanLyNhaThuoc.Models.Order
+
+@{
+    ViewBag.Title = $"Chi tiết đơn hàng #{Model.MaHD}";
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-1 fw-bold text-primary text-uppercase">
+                <i class="bi bi-receipt-cutoff me-2"></i>Chi tiết đơn hàng #@Model.MaHD
+            </h4>
+            <span class="text-muted small">
+                Ngày đặt: @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")
+            </span>
+        </div>
+
+        <a href="@Url.Action("CustomerOrders", "Customer", new { id = Model.MaKH })"
+           class="btn btn-outline-secondary shadow-sm">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại lịch sử
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white fw-bold text-dark border-bottom">
+                    <i class="bi bi-person-circle me-1"></i> Thông tin khách hàng
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Họ tên:</strong> @(Model.Customer != null ? Model.Customer.HoTen : "Khách vãng lai")</p>
+                    <p class="mb-1"><strong>SĐT:</strong> @(Model.Customer != null ? Model.Customer.SoDienThoai : "---")</p>
+                    <p class="mb-0"><strong>Địa chỉ:</strong> @(Model.Customer != null ? Model.Customer.DiaChi : "---")</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold text-dark border-bottom">
+                    <i class="bi bi-info-circle me-1"></i> Trạng thái đơn hàng
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="small text-muted d-block">Trạng thái xử lý:</label>
+                        @{
+                            string statusClass = "bg-secondary";
+                            if (Model.TrangThai == "Chờ duyệt") { statusClass = "bg-warning text-dark"; }
+                            else if (Model.TrangThai.Contains("Đã duyệt")) { statusClass = "bg-info text-dark"; }
+                            else if (Model.TrangThai == "Hoàn thành") { statusClass = "bg-success"; }
+                            else if (Model.TrangThai == "Đã hủy") { statusClass = "bg-danger"; }
+                        }
+                        <span class="badge @statusClass fs-6">@Model.TrangThai</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="small text-muted d-block">Thanh toán:</label>
+                        @if (Model.TrangThaiThanhToan == "Đã chuyển khoản" || Model.TrangThaiThanhToan == "Đã thanh toán")
+                        {
+                            <span class="text-success fw-bold"><i class="bi bi-check-circle-fill"></i> @Model.TrangThaiThanhToan</span>
+                        }
+                        else
+                        {
+                            <span class="text-danger fw-bold"><i class="bi bi-exclamation-circle-fill"></i> @Model.TrangThaiThanhToan</span>
+                        }
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="small text-muted d-block">Người duyệt:</label>
+                        <span class="fw-bold">@(string.IsNullOrEmpty(Model.NguoiDuyet) ? "---" : Model.NguoiDuyet)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white fw-bold text-dark border-bottom">
+                    <i class="bi bi-box-seam me-1"></i> Danh sách sản phẩm
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light text-secondary small">
+                                <tr>
+                                    <th class="ps-4">Sản phẩm</th>
+                                    <th class="text-center">ĐVT</th>
+                                    <th class="text-center">SL</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end pe-4">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.OrderDetails)
+                                {
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="d-flex align-items-center">
+                                                @if (item.Product != null)
+                                                {
+                                                    <img src="@Url.Content("~/Images/" + (string.IsNullOrEmpty(item.Product.anh) ? "default.png" : item.Product.anh))"
+                                                         class="rounded border me-2" style="width: 40px; height: 40px; object-fit: cover;" />
+                                                    <span class="fw-bold text-dark">@item.Product.tenSP</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-danger fst-italic">Sản phẩm đã xóa</span>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td class="text-center">@(item.Product?.donVi ?? "-")</td>
+                                        <td class="text-center fw-bold">@item.SoLuong</td>
+                                        <td class="text-end">@item.DonGia.ToString("N0")</td>
+                                        <td class="text-end pe-4 fw-bold">
+                                            @string.Format("{0:N0}", item.DonGia * item.SoLuong)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="bg-light">
+                                <tr>
+                                    <td colspan="4" class="text-end fw-bold py-3">TỔNG TIỀN:</td>
+                                    <td class="text-end fw-bold text-danger fs-5 py-3 pe-4">
+                                        @Model.TongTien.ToString("N0") ₫
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

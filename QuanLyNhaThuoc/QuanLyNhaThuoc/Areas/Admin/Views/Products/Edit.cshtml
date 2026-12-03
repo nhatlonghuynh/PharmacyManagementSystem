@@ -1,0 +1,119 @@
+﻿@model QuanLyNhaThuoc.Models.ProductViewModel
+@{
+    ViewBag.Title = "Cập nhật sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
+}
+
+<h2 class="text-center my-4">@ViewBag.Title</h2>
+
+@using (Html.BeginForm("Edit", "Products", new { area = "Admin" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.MaSP)
+    @Html.HiddenFor(m => m.Anh)
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+
+                <div class="form-group mb-3">
+                    @Html.LabelFor(m => m.TenSP, "Tên sản phẩm")
+                    @Html.TextBoxFor(m => m.TenSP, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.TenSP, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        @Html.LabelFor(m => m.MaLoai, "Loại sản phẩm")
+                        @Html.DropDownListFor(m => m.MaLoai, new SelectList(ViewBag.categories, "maLoai", "tenLoai"), new { @class = "form-control" })
+                    </div>
+                    <div class="col-md-6 form-group mb-3">
+                        @Html.LabelFor(m => m.MaNCC, "Nhà cung cấp")
+                        @Html.DropDownListFor(m => m.MaNCC, new SelectList(ViewBag.brands, "maNCC", "tenNCC"), new { @class = "form-control" })
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        @Html.LabelFor(m => m.DonVi, "Đơn vị tính")
+                        @Html.DropDownListFor(m => m.DonVi,
+                            new SelectList(new[] { "Viên", "Vỉ", "Hộp", "Lọ", "Chai", "Tuýp" }),
+                             new { @class = "form-control" })
+                    </div>
+                    <div class="col-md-6 form-group mb-3">
+                        @Html.LabelFor(m => m.GiaBan, "Giá bán hiện tại (VNĐ)")
+                        @Html.TextBoxFor(m => m.GiaBan, new { @class = "form-control", type = "text" })
+                        <small class="text-muted">Thay đổi giá ở đây sẽ cập nhật giá bán mới bắt đầu từ hôm nay.</small>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-8">
+                        @Html.Label("Thay đổi ảnh (Để trống nếu không đổi)")
+                        <input type="file" name="imageFile" class="form-control" />
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <label>Ảnh hiện tại:</label><br />
+                        @if (!string.IsNullOrEmpty(Model.Anh))
+                        {
+                            <img src="~/Images/@Model.Anh" style="width: 80px; border: 1px solid #ddd; padding: 2px;" />
+                        }
+                        else
+                        {
+                            <span>Chưa có ảnh</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    @Html.LabelFor(m => m.CongDung, "Công dụng")
+                    @Html.TextAreaFor(m => m.CongDung, new { @class = "form-control", rows = 2 })
+                </div>
+
+                <div class="form-group mb-3">
+                    @Html.LabelFor(m => m.ThanhPhan, "Thành phần")
+                    @Html.TextAreaFor(m => m.ThanhPhan, new { @class = "form-control", rows = 2 })
+                </div>
+
+                <div class="form-group mb-3">
+                    @Html.LabelFor(m => m.CachSD, "Cách sử dụng")
+                    @Html.TextAreaFor(m => m.CachSD, new { @class = "form-control", rows = 2 })
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-success px-4">Lưu thay đổi</button>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">Hủy</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@section Scripts {
+    <script>// Sử dụng một hàm đơn giản để định dạng số khi nhập
+        document.addEventListener('DOMContentLoaded', function () {
+            const priceInput = document.querySelector('.price-input');
+
+            // Hàm format số: 300000 -> 300,000
+            function formatNumber(n) {
+                // Loại bỏ tất cả các dấu phân cách không phải là số
+                return n.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            }
+
+            // Xử lý sự kiện khi gõ
+            priceInput.addEventListener('keyup', function(event) {
+                // Đảm bảo giá trị hiển thị có định dạng 300,000
+                event.target.value = formatNumber(event.target.value);
+            });
+
+            // Xử lý sự kiện khi submit: loại bỏ định dạng trước khi gửi đi
+            priceInput.closest('form').addEventListener('submit', function() {
+                // Đặt giá trị thành số thô (300000) để MVC Model Binder hiểu là decimal
+                priceInput.value = priceInput.value.replace(/\,/g, '');
+            });
+
+            // Format ngay khi tải trang (nếu có giá trị cũ)
+            if (priceInput.value) {
+                priceInput.value = formatNumber(priceInput.value);
+            }
+        });</script>
+}

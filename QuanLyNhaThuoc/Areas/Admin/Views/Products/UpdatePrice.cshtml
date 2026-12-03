@@ -1,0 +1,165 @@
+﻿@model QuanLyNhaThuoc.ViewModel.UpdatePriceVM
+@{
+    ViewBag.Title = "Cập nhật giá bán";
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-primary text-white text-center">
+                    <h5 class="mb-0 fw-bold text-uppercase">Thiết lập giá mới</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <img src="@Url.Content("~/Images/" + (string.IsNullOrEmpty(Model.Anh) ? "default.png" : Model.Anh))"
+                             class="rounded border p-1" style="width: 100px; height: 100px; object-fit: cover;" />
+                        <h5 class="mt-2 fw-bold">@Model.TenSP</h5>
+                        <span class="badge bg-info text-dark">Đơn vị: @Model.DonVi</span>
+                    </div>
+
+                    @using (Html.BeginForm("UpdatePrice", "Products", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.MaSP)
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Giá hiện tại:</label>
+                            <div class="input-group">
+                                <span class="form-control bg-light text-muted">
+                                    @string.Format("{0:N0}", Model.GiaHienTai)
+                                </span>
+                                <span class="input-group-text">VNĐ</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-primary">Giá bán mới:</label>
+                            <div class="input-group">
+                                @Html.TextBoxFor(m => m.GiaMoi, new { @class = "form-control fw-bold text-primary fs-5 price-input", @id = "inputPrice" })
+                                <span class="input-group-text">VNĐ</span>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.GiaMoi, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Ngày bắt đầu áp dụng:</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-calendar-event"></i></span>
+                                @* Định dạng yyyy-MM-ddTHH:mm là bắt buộc để datetime-local nhận giá trị *@
+                                @Html.TextBoxFor(m => m.NgayApDung, "{0:yyyy-MM-ddTHH:mm}", new { @class = "form-control", @type = "datetime-local" })
+                            </div>
+                            @Html.ValidationMessageFor(m => m.NgayApDung, "", new { @class = "text-danger small" })
+                            <small class="text-muted fst-italic">
+                                * Bạn có thể chọn ngày trong tương lai (để lên lịch) hoặc quá khứ (để nhập bù).
+                            </small>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary fw-bold">
+                                <i class="bi bi-save me-2"></i> Lưu thiết lập
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Quay lại</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light border-bottom">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2"></i>Lịch sử thay đổi giá</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light small text-muted">
+                                <tr>
+                                    <th class="ps-3">Thời gian áp dụng</th>
+                                    <th class="text-end">Mức giá</th>
+                                    <th class="text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.LichSuGia != null && Model.LichSuGia.Count > 0)
+                                {
+                                    foreach (var item in Model.LichSuGia)
+                                    {
+                                        // Logic kiểm tra giá hiện tại: Là bản ghi có ngày gần nhất so với hiện tại
+                                        bool isCurrent = item.GiaBan == Model.GiaHienTai && item == Model.LichSuGia.First();
+
+                                        <tr class="@(isCurrent ? "bg-primary bg-opacity-10" : "")">
+                                            <td class="ps-3">
+                                                @item.NgayApDung.ToString("dd/MM/yyyy HH:mm")
+                                                @if (isCurrent)
+                                                {
+                                                    <span class="badge bg-primary ms-1">Hiện tại</span>
+                                                }
+                                                else if (item.NgayApDung > DateTime.Now)
+                                                {
+                                                    <span class="badge bg-warning text-dark ms-1">Sắp tới</span>
+                                                }
+                                            </td>
+                                            <td class="text-end fw-bold">
+                                                @string.Format("{0:N0}", item.GiaBan) ₫
+                                            </td>
+                                            <td class="text-center">
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-success rounded-pill px-3"
+                                                        onclick="selectOldPrice(@item.GiaBan)">
+                                                    <i class="bi bi-arrow-left-circle me-1"></i> Dùng giá này
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center py-4 text-muted">Chưa có lịch sử giá.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Hàm đưa giá cũ vào ô input (Không thay đổi ngày áp dụng)
+        function selectOldPrice(price) {
+            const input = document.getElementById('inputPrice');
+            input.value = new Intl.NumberFormat('en-US').format(price);
+
+            // Hiệu ứng nháy màu
+            input.focus();
+            input.classList.add('bg-warning', 'bg-opacity-25');
+            setTimeout(() => {
+                input.classList.remove('bg-warning', 'bg-opacity-25');
+            }, 500);
+        }
+
+        // Script format tiền tệ (Giữ nguyên)
+        document.addEventListener('DOMContentLoaded', function () {
+            const priceInput = document.getElementById('inputPrice');
+            if (priceInput.value) {
+                priceInput.value = new Intl.NumberFormat('en-US').format(priceInput.value.replace(/,/g, ''));
+            }
+            priceInput.addEventListener('keyup', function (e) {
+                let val = e.target.value.replace(/,/g, '').replace(/\D/g, '');
+                if (val) {
+                    e.target.value = new Intl.NumberFormat('en-US').format(val);
+                }
+            });
+            priceInput.closest('form').addEventListener('submit', function () {
+                priceInput.value = priceInput.value.replace(/,/g, '');
+            });
+        });
+    </script>
+}

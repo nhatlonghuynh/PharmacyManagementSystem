@@ -25,7 +25,11 @@ namespace QuanLyNhaThuoc.ViewModel
         public DateTime? DateOfBirth { get; set; }
         [Required(ErrorMessage = "Vui lòng cung cấp thông tin địa chỉ nhà")]
         public string Address { get; set; }
-        [Required(ErrorMessage = "Vui lòng cung cấp thông tin tỉnh/thành phố ")]
+        [Display(Name = "Tỉnh / Thành phố")]
+        [Required(ErrorMessage = "Vui lòng chọn Tỉnh / Thành phố")]
         public string City { get; set; }
+      
+        public string RoleType { get; set; }
+        public string Gender { get; set; }
     }
 }

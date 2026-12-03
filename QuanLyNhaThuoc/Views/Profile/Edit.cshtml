@@ -1,0 +1,125 @@
+﻿@model QuanLyNhaThuoc.Models.UserViewModel
+@{
+    ViewBag.Title = "Chỉnh sửa thông tin cá nhân";
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+}
+
+<style>
+    .form-control {
+        border-radius: 8px;
+        box-shadow: none;
+        border: 1px solid #ced4da;
+        transition: all 0.3s;
+    }
+
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.15rem rgba(13,110,253,.25);
+        }
+
+    button.btn-primary {
+        background-color: #0d6efd;
+        border: none;
+        transition: 0.3s;
+    }
+
+        button.btn-primary:hover {
+            background-color: #0b5ed7;
+        }
+
+</style>
+
+<h3 class="text-center mb-4 fw-bold text-primary" style="font-family: 'Poppins', sans-serif;">
+    Chỉnh sửa thông tin cá nhân
+</h3>
+
+@using (Html.BeginForm("Edit", "Profile", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            @Html.Label("Họ và tên")
+            @Html.TextBoxFor(m => m.Name, new { placeholder = "Nhập họ và tên", @class = "form-control" })
+        </div>
+
+        <div class="col-md-6 mb-3">
+            @Html.Label("Địa chỉ Email")
+            @Html.TextBoxFor(m => m.Email, new { placeholder = "Nhập địa chỉ email", @class = "form-control" })
+        </div>
+
+        <div class="col-md-6 mb-3">
+            @Html.Label("Số điện thoại")
+            @Html.TextBoxFor(m => m.PhoneNumber, new { placeholder = "Nhập số điện thoại", @class = "form-control" })
+        </div>
+
+        <div class="col-md-6 mb-3">
+            @Html.Label("Ngày - tháng - năm sinh")
+            @Html.TextBoxFor(m => m.BirthDay, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+        </div>
+
+        <div class="col-md-6 mb-3">
+            @Html.Label("Giới tính")
+            @Html.DropDownListFor(m => m.Gender,
+                new SelectList(new[]
+                {
+                    new { Value = "Nam", Text = "Nam" },
+                    new { Value = "Nữ", Text = "Nữ" },
+                    new { Value = "Khác", Text = "Khác" }
+                }, "Value", "Text"),
+                "-- Chọn giới tính --",
+                new { @class = "form-control" })
+        </div>
+
+        <div class="col-md-6 mb-3">
+            @Html.Label("Địa chỉ")
+            @Html.TextBoxFor(m => m.Address, new { placeholder = "Nhập địa chỉ của bạn", @class = "form-control" })
+        </div>
+
+        <div class="col-md-6 mb-3">
+            @Html.Label("Tỉnh / Thành phố")
+            <select id="City" name="City" class="form-control">
+                <option>Chọn Tỉnh / Thành Phố</option>
+            </select>
+        </div>
+
+        <div class="col-md-12">
+            @Html.ValidationSummary("", new { @class = "text-danger small" })
+        </div>
+
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary rounded-3 fw-semibold py-2">
+                <i class="bi bi-save2-fill me-1"></i> Lưu thay đổi
+            </button>
+        </div>
+
+        <div class="text-center mt-3">
+            <small>
+                <a href="@Url.Action("Index", "Profile")" class="text-decoration-none fw-semibold text-secondary">
+                    ← Quay lại trang cá nhân
+                </a>
+            </small>
+        </div>
+    </div>
+
+    <script>
+        // Lấy danh sách tỉnh/thành từ API Việt Nam
+        fetch("https://provinces.open-api.vn/api/?depth=1")
+            .then(res => res.json())
+            .then(data => {
+                const select = document.getElementById("City");
+                data.forEach(p => {
+                    const opt = document.createElement("option");
+                    opt.value = p.name;
+                    opt.textContent = p.name;
+                    select.appendChild(opt);
+                });
+                // Chọn sẵn thành phố hiện tại (nếu có)
+                const currentCity = "@Model.City";
+                if (currentCity) {
+                    select.value = currentCity;
+                }
+            });
+    </script>
+}

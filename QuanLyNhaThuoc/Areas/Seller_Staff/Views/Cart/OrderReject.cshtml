@@ -1,0 +1,23 @@
+﻿@model QuanLyNhaThuoc.Models.Order
+
+@{
+    ViewBag.Title = "OrderReject";
+    Layout = "~/Areas/Seller_Staff/Views/Shared/Seller_LayoutPage1.cshtml";
+}
+
+<h2 class="mb-3 text-danger">Từ chối đơn hàng #@Model.MaHD</h2>
+
+<form method="post" action="@Url.Action("OrderReject", "Cart", new { id = Model.MaHD, area = "Seller_Staff" })">
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Lý do từ chối:</label>
+        <textarea name="GhiChu" class="form-control" rows="4" placeholder="Nhập lý do từ chối..." required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-danger">
+        <i class="fas fa-times"></i> Xác nhận từ chối
+    </button>
+    <a href="@Url.Action("OrderIndex", "Cart", new {area = "Seller_Staff"})" class="btn btn-secondary ms-2">Hủy</a>
+</form>
+

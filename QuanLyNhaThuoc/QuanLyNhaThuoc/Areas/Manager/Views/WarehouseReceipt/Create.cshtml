@@ -1,0 +1,129 @@
+﻿@model QuanLyNhaThuoc.Models.WarehouseReceiptViewModel
+@{
+    ViewBag.Title = "Tạo phiếu nhập kho";
+    Layout = "~/Areas/Manager/Views/Shared/Manager_LayoutPage1.cshtml";
+}
+
+
+<h2>Tạo phiếu nhập kho</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label>Ngày nhập hàng</label>
+                @Html.TextBoxFor(m => m.NgayNhapHang, new { @class = "form-control", type = "date" })
+                @Html.ValidationMessageFor(m => m.NgayNhapHang, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="form-group">
+                <label>Ghi chú</label>
+                @Html.TextAreaFor(m => m.GhiChu, new { @class = "form-control", rows = 1 })
+            </div>
+        </div>
+    </div>
+    <hr />
+
+    <h4>Chi tiết sản phẩm</h4>
+    <table class="table table-bordered" id="tblChiTiet">
+        <thead>
+            <tr>
+                <th>Sản phẩm</th>
+                <th>Số Lô</th>
+                <th>Hạn Dùng</th>
+                <th>Số Lượng</th>
+                <th>Giá Nhập (VND)</th>
+                <th>Thành tiền</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="7">
+                    <button type="button" id="btnAddRow" class="btn btn-success">+ Thêm dòng sản phẩm</button>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="form-group mt-3">
+        <input type="submit" value="Lưu Phiếu Nhập" class="btn btn-primary" />
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Quay lại</a>
+    </div>
+}
+
+<script>
+    var products = @Html.Raw(Json.Encode(ViewBag.Products));
+</script>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        var rowIndex = 0;
+
+        // Hàm tạo Dropdown sản phẩm
+        function getProductOptions() {
+            var options = '<option value="">-- Chọn sản phẩm --</option>';
+            $.each(products, function (i, item) {
+                options += `<option value="${item.maSP}">${item.tenSP}</option>`;
+            });
+            return options;
+        }
+
+        // Sự kiện thêm dòng
+        $('#btnAddRow').click(function () {
+            var newRow = `
+                    <tr id="row_${rowIndex}">
+                        <td>
+                            <select name="ChiTiet[${rowIndex}].MaSP" class="form-control product-select" required>
+                                ${getProductOptions()}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text" name="ChiTiet[${rowIndex}].SoLo" class="form-control" required />
+                        </td>
+                        <td>
+                            <input type="date" name="ChiTiet[${rowIndex}].HanSD" class="form-control" required />
+                        </td>
+                        <td>
+                            <input type="number" name="ChiTiet[${rowIndex}].SoLuong" class="form-control qty" min="1" required />
+                        </td>
+                        <td>
+                            <input type="number" name="ChiTiet[${rowIndex}].GiaNhap" class="form-control price" min="0" required />
+                        </td>
+                        <td>
+                            <input type="text" class="form-control total" readonly value="0" />
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-danger btn-sm remove-row" data-id="${rowIndex}">X</button>
+                        </td>
+                    </tr>`;
+
+            $('#tblChiTiet tbody').append(newRow);
+            rowIndex++;
+        });
+
+        // Sự kiện xóa dòng
+        $(document).on('click', '.remove-row', function () {
+            var id = $(this).data('id');
+            $('#row_' + id).remove();
+        });
+
+        // Tính thành tiền tự động
+        $(document).on('input', '.qty, .price', function () {
+            var row = $(this).closest('tr');
+            var qty = row.find('.qty').val() || 0;
+            var price = row.find('.price').val() || 0;
+            var total = parseFloat(qty) * parseFloat(price);
+            row.find('.total').val(total.toLocaleString('vi-VN'));
+        });
+
+        // Thêm sẵn 1 dòng khi load trang
+        $('#btnAddRow').click();
+    });
+</script>

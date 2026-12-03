@@ -1,0 +1,138 @@
+﻿@model IEnumerable<QuanLyNhaThuoc.Models.Order>
+@{
+    var customer = ViewBag.CustomerInfo as QuanLyNhaThuoc.Models.Customer;
+    ViewBag.Title = $"Lịch sử mua hàng - {customer.HoTen}";
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+
+    // Tính tổng chi tiêu của khách
+    decimal totalSpent = Model.Where(o => o.TrangThai == "Hoàn tất").Sum(o => o.TongTien);
+}
+
+<div class="container py-4">
+    <div class="card shadow-sm border-0 mb-4 bg-primary bg-opacity-10">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="fw-bold text-primary mb-1">
+                    <i class="bi bi-person-vcard me-2"></i>@customer.HoTen
+                </h4>
+                <p class="mb-0 text-secondary">
+                    <i class="bi bi-telephone me-1"></i> @customer.SoDienThoai
+                    <span class="mx-2">|</span>
+                    <i class="bi bi-geo-alt me-1"></i> @(customer.DiaChi ?? "Chưa cập nhật địa chỉ")
+                </p>
+            </div>
+            <div class="text-end d-none d-md-block">
+                <small class="text-muted text-uppercase fw-bold">Tổng chi tiêu thực tế</small>
+                <h3 class="fw-bold text-success mb-0">@string.Format("{0:N0} ₫", totalSpent)</h3>
+            </div>
+
+            <a href="@Url.Action("Index")" class="btn btn-outline-primary bg-white ms-3">
+                <i class="bi bi-arrow-left me-1"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="mb-0 fw-bold text-secondary">Danh sách đơn hàng đã đặt (@Model.Count())</h5>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary small text-uppercase">
+                        <tr>
+                            <th class="ps-4">Mã Đơn</th>
+                            <th>Ngày đặt</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th class="text-center">Trạng thái đơn</th>
+                            <th class="text-center">Thanh toán</th>
+                            <th class="text-end pe-4">Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-primary">#@item.MaHD</td>
+                                    <td>
+                                        <span class="d-block text-dark fw-semibold">@item.NgayDat.ToString("dd/MM/yyyy")</span>
+                                        <small class="text-muted">@item.NgayDat.ToString("HH:mm")</small>
+                                    </td>
+                                    <td class="text-end fw-bold text-danger fs-6">
+                                        @item.TongTien.ToString("N0") ₫
+                                    </td>
+
+                                    <td class="text-center">
+                                        @{
+                                            string statusClass = "bg-secondary";
+                                            string icon = "bi-circle";
+
+                                            if (item.TrangThai == "Chờ xử lý" || item.TrangThai == "Chờ duyệt")
+                                            {
+                                                statusClass = "bg-warning text-dark";
+                                                icon = "bi-hourglass-split";
+                                            }
+                                            else if (item.TrangThai.Contains("Đã duyệt"))
+                                            {
+                                                statusClass = "bg-info text-dark";
+                                                icon = "bi-box-seam";
+                                            }
+                                            else if (item.TrangThai == "Hoàn thành")
+                                            {
+                                                statusClass = "bg-success";
+                                                icon = "bi-check-circle-fill";
+                                            }
+                                            else if (item.TrangThai == "Đã hủy")
+                                            {
+                                                statusClass = "bg-danger";
+                                                icon = "bi-x-circle-fill";
+                                            }
+                                        }
+                                        <span class="badge @statusClass rounded-pill px-3 py-2 fw-normal">
+                                            <i class="bi @icon me-1"></i> @item.TrangThai
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        @if (item.TrangThaiThanhToan == "Đã chuyển khoản" || item.TrangThaiThanhToan == "Đã thanh toán")
+                                        {
+                                            <span class="text-success fw-bold small"><i class="bi bi-cash-coin me-1"></i>Đã thanh toán</span>
+                                        }
+                                        else if (item.TrangThaiThanhToan.Contains("khi nhận hàng"))
+                                        {
+                                            <span class="text-info fw-bold small"><i class="bi bi-truck me-1"></i>COD</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-warning text-dark fw-bold small"><i class="bi bi-exclamation-circle me-1"></i>Chưa thanh toán</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-end pe-4">
+                                        <a href="@Url.Action("OrderDetails", new { id = item.MaHD })"
+                                           class="btn btn-sm btn-light border shadow-sm text-primary"
+                                           title="Xem chi tiết đơn hàng">
+                                            <i class="bi bi-eye-fill"></i> Xem
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="bi bi-cart-x fs-1 d-block mb-3"></i>
+                                    Khách hàng này chưa có đơn hàng nào.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

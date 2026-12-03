@@ -1,0 +1,134 @@
+﻿@* File: ~/Areas/Admin/Views/Report/Index.cshtml *@
+@{
+    ViewBag.Title = "Báo cáo & Thống kê";
+    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center fw-bold mb-4 text-primary">
+        @ViewBag.Title
+    </h2>
+
+    <form method="get" action="@Url.Action("Index", "Report")" class="row g-3 mb-4 justify-content-center">
+        <div class="col-md-3">
+            <label for="date" class="form-label fw-bold">Chọn ngày</label>
+            <input type="date" name="selectedDate" id="date" class="form-control" value="@ViewBag.SelectedDate" />
+        </div>
+        <div class="col-md-3">
+            <label for="month" class="form-label fw-bold">Chọn tháng</label>
+            <input type="month" name="selectedMonth" id="month" class="form-control" value="@ViewBag.SelectedMonth" />
+        </div>
+        <div class="col-md-2 align-self-end">
+            <button type="submit" class="btn btn-primary w-100 fw-bold">
+                <i class="fa fa-chart-line"></i> Thống kê
+            </button>
+        </div>
+    </form>
+
+    <div class="row text-center mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm border-success">
+                <div class="card-body">
+                    <h5 class="text-success fw-bold">Doanh thu hôm nay</h5>
+                    <h3 class="fw-bold text-dark">@String.Format("{0:N0} đ", ViewBag.DoanhThuHomNay)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm border-info">
+                <div class="card-body">
+                    <h5 class="text-info fw-bold">Doanh thu tháng này</h5>
+                    <h3 class="fw-bold text-dark">@String.Format("{0:N0} đ", ViewBag.DoanhThuThang)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm border-warning">
+                <div class="card-body">
+                    <h5 class="text-warning fw-bold">Đơn hàng hôm nay</h5>
+                    <h3 class="fw-bold text-dark">@ViewBag.DonHangHomNay</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm border-danger">
+                <div class="card-body">
+                    <h5 class="text-danger fw-bold">Đơn hàng tháng này</h5>
+                    <h3 class="fw-bold text-dark">@ViewBag.DonHangThang</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs justify-content-start mb-3" id="reportTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold" id="doanhthu-tab" data-bs-toggle="tab" data-bs-target="#doanhthu" type="button" role="tab" aria-controls="doanhthu" aria-selected="true">
+                <i class="fa fa-dollar-sign"></i> Doanh thu
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" id="sanpham-tab" data-bs-toggle="tab" data-bs-target="#sanpham" type="button" role="tab" aria-controls="sanpham" aria-selected="false">
+                <i class="fa fa-box"></i> Sản phẩm
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" id="tonkho-tab" data-bs-toggle="tab" data-bs-target="#tonkho" type="button" role="tab" aria-controls="tonkho" aria-selected="false">
+                <i class="fa fa-warehouse"></i> Tồn kho
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="reportTabsContent">
+
+        @* TAB 1: DOANH THU & ĐƠN HÀNG *@
+        <div class="tab-pane fade show active" id="doanhthu" role="tabpanel" aria-labelledby="doanhthu-tab">
+            @Html.Partial("_ChartDoanhThu") @* Biểu đồ Doanh thu và đơn hàng*@
+        </div>
+
+        @* TAB 2: SẢN PHẨM BÁN CHẠY & HẾT HẠN *@
+        <div class="tab-pane fade" id="sanpham" role="tabpanel" aria-labelledby="sanpham-tab">
+            @Html.Partial("_ChartTopSanPham") @* Biểu đồ Top 5 sản phẩm bán chạy *@
+            @Html.Partial("_TableSapHetHan") @* Thuốc sắp hết hạn *@
+        </div>
+
+        @* TAB 3: TỒN KHO *@
+        <div class="tab-pane fade" id="tonkho" role="tabpanel" aria-labelledby="tonkho-tab">
+            @Html.Partial("_TableSapHetHang") @* Thuốc sắp hết hàng *@
+        </div>
+
+    </div> @* Kết thúc tab-content *@
+
+    <div class="text-center mb-4">
+        <a href="@Url.Action("ExportToPdf", "Report", new { area = "Admin", selectedDate = ViewBag.SelectedDate, selectedMonth = ViewBag.SelectedMonth })"
+           class="btn btn-success fw-bold">
+            <i class="fa fa-file-pdf"></i> Xuất báo cáo PDF
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    @* GỌI PHẦN SCRIPTS CỦA CÁC BIỂU ĐỒ *@
+    @Html.Partial("_ChartScriptsPartial")
+
+    <script>
+        // Khởi tạo lại biểu đồ khi chuyển tab (quan trọng cho Chart.js)
+        var triggerTabList = [].slice.call(document.querySelectorAll('#reportTabs button'))
+        triggerTabList.forEach(function (triggerEl) {
+            var tabTrigger = new bootstrap.Tab(triggerEl)
+
+            triggerEl.addEventListener('show.bs.tab', function (event) {
+                // Khi tab được hiển thị, buộc Chart.js phải vẽ lại (resize)
+                if (event.target.id === 'doanhthu-tab') {
+                    // Tùy chọn: Gọi lại hàm vẽ chartDoanhThu
+                }
+                if (event.target.id === 'sanpham-tab') {
+                    // Tùy chọn: Gọi lại hàm vẽ chartTopSanPham
+                }
+                // Biểu đồ Chart.js thường bị lỗi kích thước khi nằm trong tab ẩn.
+                // Giải pháp đơn giản là gọi window.dispatchEvent(new Event('resize'));
+                // hoặc dùng hàm resize() của Chart.js nếu bạn lưu đối tượng Chart.
+            })
+        })
+    </script>
+}

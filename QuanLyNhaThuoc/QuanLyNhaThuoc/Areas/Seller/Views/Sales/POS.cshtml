@@ -1,0 +1,308 @@
+﻿@model QuanLyNhaThuoc.Models.POSCheckoutViewModel
+@using System.Globalization
+
+@{
+    ViewBag.Title = "Bán hàng tại quầy (POS)";
+    Layout = "~/Areas/Seller/Views/Shared/Seller_LayoutPage1.cshtml";
+    var culture = new CultureInfo("vi-VN");
+}
+
+<style>
+    /* Custom Styles for POS Interface */
+    .pos-container {
+        display: flex;
+        min-height: 80vh;
+        background-color: #f8f9fa;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .pos-products {
+        flex: 1;
+        padding: 20px;
+        background-color: #ffffff;
+        border-right: 1px solid #dee2e6;
+    }
+
+    .pos-receipt {
+        flex: 1.2;
+        padding: 20px;
+        background-color: #f0f2f5;
+    }
+
+    .product-select-row, .receipt-row {
+        vertical-align: middle;
+    }
+
+    .receipt-footer th, .receipt-footer td {
+        border-top: 2px solid #000;
+        font-size: 1.1rem;
+    }
+
+    .final-total {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #dc3545;
+    }
+</style>
+
+<h2><i class="fas fa-cash-register me-2"></i> Bán hàng tại quầy (POS)</h2>
+<hr />
+
+@using (Html.BeginForm("Checkout", "Sales", FormMethod.Post, new { @id = "checkoutForm" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="pos-container shadow-lg">
+        <div class="pos-products">
+            <h4 class="mb-3 text-primary"><i class="fas fa-user me-2"></i> Thông tin khách hàng</h4>
+
+            <div class="form-group mb-3">
+                <label for="MaKH" class="form-label">Chọn Khách hàng:</label>
+                @Html.DropDownListFor(m => m.MaKH,
+                    new SelectList(ViewBag.Customers, "Id", "UserName"),
+                    "--- Khách vãng lai / Chọn khách hàng ---",
+                    new { @class = "form-control select2", @id = "selectCustomer" })
+                @Html.ValidationMessageFor(m => m.MaKH, "", new { @class = "text-danger" })
+            </div>
+
+            <div id="couponArea" class="form-group mb-4" style="display:none;">
+                <label for="MaCouponManager" class="form-label text-success">Mã giảm giá (Coupon):</label>
+                @Html.DropDownListFor(m => m.MaCouponManager,
+                    new SelectList(Enumerable.Empty<SelectListItem>()),
+                    "--- Không áp dụng / Chọn Coupon ---",
+                    new { @class = "form-control", @id = "selectCoupon" })
+            </div>
+
+            <h4 class="mb-3 text-primary"><i class="fas fa-plus-circle me-2"></i> Thêm sản phẩm</h4>
+            <div class="input-group mb-3">
+                <select id="productSelect" class="form-control select2">
+                    <option value="">-- Chọn sản phẩm --</option>
+                    @foreach (var p in ViewBag.Products)
+                    {
+                        <option value="@p.maSP" data-name="@p.tenSP">@p.tenSP</option>
+                    }
+                </select>
+                <input type="number" id="qtyInput" class="form-control" placeholder="SL" min="1" value="1" style="max-width: 80px;">
+                <button type="button" id="btnAddItem" class="btn btn-success"><i class="fas fa-cart-plus"></i> Thêm</button>
+            </div>
+        </div>
+
+        <div class="pos-receipt">
+            <h4 class="mb-3 text-danger"><i class="fas fa-receipt me-2"></i> Hóa đơn tạm tính</h4>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-sm" id="receiptTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tên SP</th>
+                            <th class="text-center">SL</th>
+                            <th class="text-end">Đơn giá (Sau KM SP)</th>
+                            <th class="text-end">Thành tiền</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @* Các dòng sản phẩm sẽ được thêm bằng JS *@
+                    </tbody>
+                    <tfoot class="receipt-footer">
+                        <tr>
+                            <td colspan="4" class="text-end">TỔNG TIỀN HÀNG GỐC:</td>
+                            <td class="text-end text-primary" id="subTotal">0 VND</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="text-end">GIẢM COUPON (<span id="couponDiscountValue">0</span>):</td>
+                            <td class="text-end text-danger" id="couponDiscountAmount">- 0 VND</td>
+                            <td></td>
+                        </tr>
+                        <tr class="table-info">
+                            <td colspan="4" class="text-end final-total">TỔNG THANH TOÁN:</td>
+                            <td class="text-end final-total" id="finalTotal">0 VND</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                <button type="submit" class="btn btn-danger btn-lg w-100 mt-3"><i class="fas fa-check-circle"></i> XÁC NHẬN THANH TOÁN</button>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    <script>
+    var itemIndex = 0;
+    var allProducts = @Html.Raw(Json.Encode(ViewBag.Products));
+    var couponDiscount = 0;
+    var currentMaKM = 0; // Mã KM cấp độ sản phẩm
+
+    // ------------------- AJAX SETUP --------------------
+    // Cần phải có các endpoint này trong SalesController
+    function fetchProductDetails(maSP) {
+        // Đây là điểm cần gọi AJAX để lấy giá mới nhất và %KM
+        return $.ajax({
+            url: '@Url.Action("GetProductPrice", "Sales")',
+            data: { maSP: maSP },
+            type: 'GET',
+            dataType: 'json'
+        });
+    }
+
+    function fetchCustomerCoupons(maKH) {
+        if (!maKH) return $.Deferred().resolve([]);
+        return $.ajax({
+            url: '@Url.Action("GetCustomerCoupons", "Sales")',
+            data: { customerId: maKH },
+            type: 'GET',
+            dataType: 'json'
+        });
+    }
+
+    // ------------------- LOGIC TÍNH TOÁN --------------------
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+    }
+
+    function calculateTotal() {
+        let subTotal = 0;
+        $('#receiptTable tbody tr').each(function() {
+            let row = $(this);
+            let total = parseFloat(row.find('.item-total-val').val() || 0);
+            subTotal += total;
+        });
+
+        let finalTotal = subTotal - couponDiscount;
+        if (finalTotal < 0) finalTotal = 0;
+
+        $('#subTotal').text(formatCurrency(subTotal));
+        $('#couponDiscountAmount').text('- ' + formatCurrency(couponDiscount));
+        $('#finalTotal').text(formatCurrency(finalTotal));
+
+        // Cập nhật giá trị gửi lên cho Model validation (Không dùng nữa, Controller sẽ tự tính)
+        // Thay vào đó, đảm bảo có ít nhất 1 item
+        if (subTotal > 0) {
+             $('#checkoutForm').find('input[name="Items[0].MaSP"]').prop('required', false);
+        }
+    }
+
+    // ------------------- SỰ KIỆN --------------------
+    $(document).ready(function() {
+        // Cập nhật Coupon khi chọn khách hàng
+        $('#selectCustomer').change(function() {
+            let maKH = $(this).val();
+            couponDiscount = 0;
+            $('#couponDiscountValue').text(formatCurrency(0)); // Reset hiển thị coupon
+
+            if (maKH) {
+                fetchCustomerCoupons(maKH).done(function(coupons) {
+                    let selectCoupon = $('#selectCoupon');
+                    selectCoupon.empty();
+                    selectCoupon.append('<option value="">--- Không áp dụng / Chọn Coupon ---</option>');
+
+                    if (coupons && coupons.length > 0) {
+                        $('#couponArea').show();
+                        $.each(coupons, function(i, coupon) {
+                            selectCoupon.append(`<option value="${coupon.Id}" data-discount="${coupon.Discount}">${coupon.Name} (- ${formatCurrency(coupon.Discount)})</option>`);
+                        });
+                    } else {
+                        $('#couponArea').hide();
+                    }
+                    calculateTotal();
+                });
+            } else {
+                $('#couponArea').hide();
+                calculateTotal();
+            }
+        });
+
+        // Áp dụng Coupon khi chọn
+        $('#selectCoupon').change(function() {
+            couponDiscount = parseFloat($(this).find('option:selected').data('discount') || 0);
+            $('#couponDiscountValue').text(formatCurrency(couponDiscount));
+            calculateTotal();
+        });
+
+
+        // Thêm sản phẩm vào hóa đơn
+        $('#btnAddItem').click(function() {
+            let maSP = $('#productSelect').val();
+            let tenSP = $('#productSelect option:selected').data('name');
+            let soLuong = parseInt($('#qtyInput').val());
+
+            if (!maSP || soLuong <= 0) {
+                alert("Vui lòng chọn sản phẩm và nhập số lượng hợp lệ.");
+                return;
+            }
+
+            // Gọi Ajax để lấy giá chính xác từ DB
+            fetchProductDetails(maSP).done(function(data) {
+                let donGia = data.PriceAfterKM;
+                let thanhTien = donGia * soLuong;
+                currentMaKM = data.MaKM;
+
+                let newRow = `
+                    <tr id="item-${itemIndex}" class="receipt-row">
+                        <td>${itemIndex + 1}</td>
+                        <td>
+                            ${tenSP}
+                            <input type="hidden" name="Items[${itemIndex}].MaSP" value="${maSP}" required />
+                        </td>
+                        <td class="text-center">
+                            <input type="number" name="Items[${itemIndex}].SoLuong" class="form-control form-control-sm item-qty-input text-center" value="${soLuong}" min="1" data-price="${donGia}" style="width: 60px; display: inline-block;" />
+                        </td>
+                        <td class="text-end item-price">${formatCurrency(donGia)}</td>
+                        <td class="text-end item-total-display">${formatCurrency(thanhTien)}</td>
+                        <td>
+                            <input type="hidden" class="item-total-val" value="${thanhTien}" />
+                            <input type="hidden" name="Items[${itemIndex}].DonGiaCoSo" value="${donGia}" />
+                            <input type="hidden" name="Items[${itemIndex}].GiaTriKM" value="${data.DiscountPercent}" />
+                            <input type="hidden" name="Items[${itemIndex}].MaKM" value="${currentMaKM}" />
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-remove-item" data-index="${itemIndex}"><i class="fas fa-times"></i></button>
+                        </td>
+                    </tr>`;
+
+                $('#receiptTable tbody').append(newRow);
+                itemIndex++;
+                calculateTotal();
+            }).fail(function() {
+                 alert("Không thể lấy thông tin giá sản phẩm.");
+            });
+        });
+
+        // Xóa sản phẩm khỏi hóa đơn
+        $(document).on('click', '.btn-remove-item', function() {
+            $(this).closest('tr').remove();
+            calculateTotal();
+        });
+
+        // Cập nhật số lượng và tính lại tổng
+        $(document).on('change', '.item-qty-input', function() {
+            let row = $(this).closest('tr');
+            let price = parseFloat($(this).data('price'));
+            let qty = parseInt($(this).val());
+
+            if (qty <= 0) {
+                 qty = 1;
+                 $(this).val(1);
+            }
+
+            let total = price * qty;
+
+            row.find('.item-total-display').text(formatCurrency(total));
+            row.find('.item-total-val').val(total);
+
+            calculateTotal();
+        });
+
+        // Tự động chọn khách vãng lai khi trang load
+        if(!$('#selectCustomer').val()) {
+             // Giả định 'VANG_LAI_ID' là mã khách hàng vãng lai mặc định trong DB của bạn
+             // Hoặc bạn cần tự động chọn item đầu tiên nếu danh sách không rỗng
+        }
+    });
+    </script>
+}

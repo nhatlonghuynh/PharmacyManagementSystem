@@ -1,0 +1,37 @@
+﻿@model List<QuanLyNhaThuoc.Models.Promotion>
+
+@{
+    ViewBag.Title = "Khuyến Mãi";
+    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
+}
+
+<a href="@Url.Action("Create", "Promotion", new { area = "Admin"})" class="btn btn-primary">+ Thêm mới</a>
+
+<table class="table table-bordered">
+    <tr>
+        <th>Mã KM</th>
+        <th>Tên khuyến mãi</th>
+        <th>Mô tả</th>
+        <th>Giá trị</th>
+        <th>Ngày bắt đầu</th>
+        <th>Ngày kết thúc</th>
+        <th>Trạng thái</th>
+        <th>Thao tác</th>
+    </tr>
+    @foreach (var km in Model)
+    {
+        <tr>
+            <td>@km.MaKM</td>
+            <td>@km.TenKM</td>      
+            <td>@km.MoTa</td>
+            <td>@(((int)km.GiaTri) + "%")</td>
+            <td>@km.NgayBatDau.ToShortDateString()</td>
+            <td>@km.NgayKetThuc.ToShortDateString()</td>
+            <td>@(km.TrangThai ? "Hoạt động" : "Ngưng")</td>
+            <td>
+                <a href="@Url.Action("Edit", "Promotion" ,new {area = "Admin", id = km.MaKM })" class="btn btn-warning btn-sm">Sửa</a>
+                <a href="@Url.Action("Delete","Promotion" , new { area = "Admin", id = km.MaKM })" class="btn btn-danger btn-sm">Xóa</a>
+            </td>
+        </tr>
+    }
+</table>

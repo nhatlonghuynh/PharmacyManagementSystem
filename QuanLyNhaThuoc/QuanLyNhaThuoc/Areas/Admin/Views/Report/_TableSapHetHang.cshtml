@@ -1,0 +1,28 @@
+﻿@* File: _TableSapHetHangPartial.cshtml *@
+<div class="card shadow mb-4">
+    <div class="card-header bg-warning text-white fw-bold">
+        🧾 Thuốc sắp hết hàng
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table table-hover">
+            <thead class="table-warning">
+                <tr>
+                    <th>Tên thuốc</th>
+                    <th>Tồn kho</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ViewBag.SapHetHang != null)
+                {
+                    foreach (var item in ViewBag.SapHetHang)
+                    {
+                        <tr>
+                            <td>@item.tenSP</td>
+                            <td>@item.tonKho</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

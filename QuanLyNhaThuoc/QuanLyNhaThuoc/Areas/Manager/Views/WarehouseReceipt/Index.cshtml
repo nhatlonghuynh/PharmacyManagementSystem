@@ -1,0 +1,48 @@
+﻿@model IEnumerable<QuanLyNhaThuoc.Models.WarehouseReceipt>
+@{
+    ViewBag.Title = "Danh sách phiếu nhập hàng";
+    Layout = "~/Areas/Manager/Views/Shared/Manager_LayoutPage1.cshtml";
+}
+
+<h2>Danh sách phiếu nhập hàng</h2>
+<p>
+    <a href="@Url.Action("Create", "WarehouseReceipt", new {area = "Manager"})" class="btn btn-success">Tạo phiếu nhập mới</a>
+</p>
+
+@if (TempData["Success"] != null)
+{<div class="alert alert-success">@TempData["Success"]</div>}
+@if (TempData["Error"] != null)
+{<div class="alert alert-danger">@TempData["Error"]</div>}
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Mã PN</th>
+            <th>Ngày nhập</th>
+            <th>Người lập</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.MaPhieuNhap</td>
+                <td>@item.NgayNhapHang.ToString("dd/MM/yyyy")</td>
+                <td>@item.NguoiLap</td>
+                <td>
+                    @if (item.TrangThai == "Chờ duyệt")
+                    {<span class="badge bg-warning text-dark">Chờ duyệt</span> }
+                    else if (item.TrangThai == "Đã duyệt")
+                    { <span class="badge bg-success">Đã duyệt</span> }
+                    else
+                    { <span class="badge bg-danger">Đã từ chối</span>}
+                </td>
+                <td>
+                    <a href="@Url.Action("Details", new { id=item.MaPhieuNhap })" class="btn btn-info btn-sm">Chi tiết</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

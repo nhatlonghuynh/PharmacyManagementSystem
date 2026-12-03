@@ -1,0 +1,39 @@
+﻿@model QuanLyNhaThuoc.Models.Order
+
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+}
+
+<h2 class="text-center text-primary mt-3">Chi tiết đơn hàng #@Model.MaHD</h2>
+
+<p><strong>Ngày đặt:</strong> @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+<p><strong>Trạng thái:</strong> @Model.TrangThai</p>
+
+<table class="table table-bordered mt-3">
+    <thead class="table-light">
+        <tr>
+            <th>Sản phẩm</th>
+            <th>Hình ảnh</th>
+            <th>Số lượng</th>
+            <th>Đơn giá</th>
+            <th>Thành tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.OrderDetails)
+        {
+            <tr>
+                <td>@item.Product.tenSP</td>
+                <td><img src="@Url.Content("~/Images/" + item.Product.anh)" alt="Ảnh sản phẩm" style="width:100px; height:auto;" /></td>
+                <td>@item.SoLuong</td>
+                <td>@item.DonGia.ToString("N0") ₫</td>
+                <td>@string.Format("{0:N0} ₫", item.DonGia * item.SoLuong)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h4 class="text-end text-danger mt-3">
+    Tổng tiền: @Model.TongTien.ToString("N0") ₫
+</h4>

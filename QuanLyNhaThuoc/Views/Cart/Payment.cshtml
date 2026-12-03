@@ -1,0 +1,136 @@
+﻿@model QuanLyNhaThuoc.Models.Order
+
+@{
+    ViewBag.Title = "Thanh toán đơn hàng #" + Model.MaHD;
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+}
+
+<div class="container py-4">
+    <h2 class="text-center text-primary mb-4 text-uppercase">
+        <i class="fas fa-file-invoice-dollar me-2"></i>Thanh toán đơn hàng #@Model.MaHD
+    </h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white fw-bold">Chi tiết đơn hàng</div>
+        <div class="card-body p-0">
+            <table class="table table-bordered mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tên sản phẩm</th>
+                        <th class="text-center">Hình ảnh</th>
+                        <th class="text-center">Số lượng</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-end">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderDetails)
+                    {
+                        <tr>
+                            <td>
+                                @* Kiểm tra null để tránh lỗi nếu sản phẩm bị xóa *@
+                                @(item.Product != null ? item.Product.tenSP : "Sản phẩm đã ngừng kinh doanh")
+                            </td>
+                            <td class="text-center">
+                                @if (item.Product != null)
+                                {
+                                    <img src="@Url.Content("~/Images/" + (string.IsNullOrEmpty(item.Product.anh) ? "default.png" : item.Product.anh))"
+                                         alt="Ảnh sản phẩm" style="width:60px; height:60px; object-fit: cover; border-radius:8px;" />
+                                }
+                            </td>
+                            <td class="text-center">@item.SoLuong</td>
+                            <td class="text-end">@item.DonGia.ToString("N0") đ</td>
+                            <td class="text-end fw-bold text-danger">
+                                @string.Format("{0:N0} ₫", item.DonGia * item.SoLuong)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="table-warning">
+                        <td colspan="4" class="text-end fw-bold">TỔNG CỘNG:</td>
+                        <td class="text-end fw-bold fs-5 text-danger">@Model.TongTien.ToString("N0") ₫</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <hr />
+
+    <h4 class="fw-bold text-danger mb-3">Phương thức thanh toán</h4>
+
+    @using (Html.BeginForm("SubmitPayment", "Cart", FormMethod.Post, new { enctype = "multipart/form-data", @class = "mt-3" }))
+    {
+        @Html.AntiForgeryToken()
+        @* QUAN TRỌNG: Phải có ID đơn hàng để Controller biết thanh toán cho đơn nào *@
+        <input type="hidden" name="orderId" value="@Model.MaHD" />
+
+        <div class="form-check p-3 border rounded bg-white mb-4 shadow-sm">
+            <input class="form-check-input" type="checkbox" id="cashPayment" name="IsCash" value="true" style="transform: scale(1.3); margin-top: 5px;" />
+            <label class="form-check-label fw-bold ms-2 text-success" for="cashPayment" style="font-size: 1.1rem; cursor: pointer;">
+                <i class="fas fa-money-bill-wave me-2"></i> Thanh toán tiền mặt khi nhận hàng (COD)
+            </label>
+        </div>
+
+        <div id="bankTransferSection" class="border p-4 rounded bg-light text-center shadow-sm">
+            <h5 class="fw-bold text-primary text-uppercase mb-3">Thông tin chuyển khoản</h5>
+
+            <div class="row justify-content-center">
+                <div class="col-md-6 text-start">
+                    <p><i class="fas fa-university me-2 text-muted"></i><strong>Ngân hàng:</strong> Vietcombank</p>
+                    <p><i class="fas fa-credit-card me-2 text-muted"></i><strong>Số tài khoản:</strong> <span class="text-primary fw-bold fs-5">0123456789</span></p>
+                    <p><i class="fas fa-user me-2 text-muted"></i><strong>Chủ tài khoản:</strong> Nhà thuốc HUIT</p>
+                    <p><i class="fas fa-comment-alt me-2 text-muted"></i><strong>Nội dung CK:</strong> <span class="text-danger fw-bold">TT DH @Model.MaHD</span></p>
+                </div>
+                <div class="col-md-6">
+                    <img src="~/Images/ChuyenKhoang.jpg" alt="Mã QR chuyển khoản"
+                         style="width:200px; height:auto; border-radius:10px; border:1px solid #ddd;" class="mb-3" />
+                    <br />
+                    <small class="text-muted">Quét mã QR để thanh toán nhanh</small>
+                </div>
+            </div>
+
+            <div class="mt-4 text-start">
+                @Html.Label("Tải lên ảnh biên lai / màn hình chuyển khoản:", new { @class = "form-label fw-bold" })
+                <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/*" />
+            </div>
+        </div>
+
+        <div class="d-grid gap-2 mt-4">
+            <button type="submit" class="btn btn-success btn-lg fw-bold shadow">
+                <i class="fas fa-check-circle me-2"></i> HOÀN TẤT THANH TOÁN
+            </button>
+            <a href="@Url.Action("History", "Cart")" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Quay lại lịch sử
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Khi người dùng tích chọn "Thanh toán tiền mặt"
+        const cashCheckbox = document.getElementById('cashPayment');
+        const bankSection = document.getElementById('bankTransferSection');
+
+        // Hàm xử lý ẩn hiện
+        function toggleBankSection() {
+            if (cashCheckbox.checked) {
+                // Nếu chọn tiền mặt -> Ẩn chuyển khoản (Hiệu ứng mờ dần hoặc ẩn luôn)
+                $(bankSection).slideUp();
+                // Reset file input để không gửi ảnh rác lên server
+                document.getElementById('imageFile').value = '';
+            } else {
+                // Nếu bỏ chọn -> Hiện chuyển khoản
+                $(bankSection).slideDown();
+            }
+        }
+
+        // Gán sự kiện
+        cashCheckbox.addEventListener('change', toggleBankSection);
+
+        // Chạy 1 lần lúc load trang (đề phòng browser lưu cache checkbox)
+        toggleBankSection();
+    </script>
+}

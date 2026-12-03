@@ -7,24 +7,24 @@ using System.Web;
 
 namespace QuanLyNhaThuoc.Models
 {
+    [Table("KhuyenMai")]
     public class Promotion
     {
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int MaKM { get; set; }
 
         public string TenKM { get; set; }
 
         public string MoTa { get; set; }
-        public string hinhAnh { get; set; }
-        public decimal GiaTri { get; set; }   
-
-        public decimal DieuKien { get; set; } 
+        public decimal PhanTramKM { get; set; }
+        public decimal TienGiam { get; set; }
 
         public DateTime NgayBatDau { get; set; }
 
         public DateTime NgayKetThuc { get; set; }
 
-        public bool TrangThai { get; set; } 
+        public bool TrangThai { get; set; }
 
         public DateTime NgayTao { get; set; } = DateTime.Now;
     }

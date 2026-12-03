@@ -47,7 +47,6 @@
         .hero {
             position: relative;
             height: 60vh;
-            background: url('https://images.unsplash.com/photo-1655913197738-6a96ae5e9664?crop=entropy&cs=srgb&fm=jpg&q=85') center/cover no-repeat;
             color: #fff;
         }
 
@@ -109,13 +108,44 @@
             font-size: 0.9rem;
             color: #aaa;
         }
+
+        .cart-float-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background-color: #ffc107;
+            color: #212529;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            cursor: grab;
+            z-index: 9999;
+            transition: transform 0.1s;
+        }
+
+            .cart-float-btn:active {
+                cursor: grabbing;
+                transform: scale(1.1);
+            }
+
+            .cart-float-btn i {
+                font-size: 1.8rem;
+            }
     </style>
+
+    
 </head>
 <body>
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="#">NHÀ THUỐC</a>
+            <a class="navbar-brand fw-bold d-flex flex-column align-items-center" href="/Home/Index">
+                NHÀ THUỐC 
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
                     aria-expanded="false" aria-label="Toggle navigation">
@@ -125,13 +155,13 @@
             <div class="collapse navbar-collapse justify-content-end" id="navbarSupportedContent">
                 <ul class="navbar-nav align-items-center mb-2 mb-lg-0">
                     <li class="nav-item mx-2">
-                        <a class="nav-link active" aria-current="page" href="#">Trang chủ</a>
+                        <a class="nav-link active" aria-current="page" href="/Home/Index">Trang chủ</a>
                     </li>
                     <li class="nav-item mx-2">
-                        <a class="nav-link" href="#">Sản phẩm</a>
+                        <a class="nav-link" href="/Product/Index">Sản phẩm</a>
                     </li>
                     <li class="nav-item mx-2">
-                        <a class="nav-link" href="#">Liên hệ</a>
+                        <a class="nav-link" href="#">Tin tức</a>
                     </li>
                     <li class="nav-item dropdown mx-2">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
@@ -141,7 +171,7 @@
                             <li><a class="dropdown-item" href="#">Đổi thưởng</a></li>
                             <li><a class="dropdown-item" href="#">Tin tức</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="#">Hướng dẫn sử dụng</a></li>
+                            <li><a class="dropdown-item" href="/Cart/History">Lịch sử đặt hàng</a></li>
                         </ul>
                     </li>
                     <!--<li class="nav-item ms-3">
@@ -157,7 +187,7 @@
                                 <i class="bi bi-person-circle fs-4"></i>
                             </a>
                         }
-                        else
+                        else if (Request.IsAuthenticated && User.IsInRole("Admin"))
                         {
                             <!-- Nếu đã đăng nhập -->
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -166,7 +196,31 @@
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
                                 <li>
-                                    <a class="dropdown-item" href="@Url.Action("Profile", "Account")">Cập nhật thông tin</a>
+                                    <a class="dropdown-item" href="@Url.Action("Index", "Home", new {area = "Admin"})">Trang quản trị</a>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutForm" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item">Đăng xuất</button>
+                                    }
+                                </li>
+                            </ul>
+                        }
+                        else
+                        {
+                            <!-- Nếu đã đăng nhập -->
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle fs-4"></i>
+                                <span class="ms-1">
+                                    Xin chào @Session["FullName"]
+                                </span>
+                                @*<span class="ms-1">Xin chào @User.Identity.GetUserName()</span>*@
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li>
+                                    <a class="dropdown-item" href="@Url.Action("Index", "Profile")">Trang cá nhân</a>
                                 </li>
                                 <li><hr class="dropdown-divider" /></li>
                                 <li>
@@ -180,8 +234,8 @@
                         }
                     </li>
                     <li class="nav-item ms-3">
-                        <form class="d-flex" role="search">
-                            <input class="form-control me-2" type="search" placeholder="Tìm kiếm..." aria-label="Search">
+                        <form class="d-flex" role="search" method="get" action="@Url.Action("Index", "Product")">
+                            <input class="form-control me-2" type="search" name="keyword" placeholder="Tìm kiếm..." aria-label="Search">
                             <button class="btn btn-outline-warning" type="submit">Tìm</button>
                         </form>
                     </li>
@@ -190,21 +244,62 @@
         </div>
     </nav>
 
-    <!-- Hero -->
-    <section class="hero d-flex align-items-center justify-content-center text-center">
-        <div class="overlay"></div>
-        <div class="hero-content">
-            <h1 class="display-5 fw-bold">Chăm sóc sức khỏe toàn diện</h1>
-            <p class="lead mb-4">Nhà Thuốc – Uy tín và chất lượng cho mọi gia đình</p>
-            <a href="#" class="btn btn-warning btn-lg text-dark fw-semibold">Xem sản phẩm</a>
+
+    @{
+        string imageFolderPath = Server.MapPath("~/Images/Medicines");
+        var images = new List<string>();
+
+        if (Directory.Exists(imageFolderPath))
+        {
+            foreach (var file in Directory.GetFiles(imageFolderPath))
+            {
+                var fileName = Path.GetFileName(file);
+                images.Add(Url.Content("~/Images/Medicines/" + fileName));
+            }
+        }
+    }
+
+    <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
+        <div class="carousel-inner">
+            @if (images.Any())
+            {
+                bool first = true;
+                foreach (var img in images)
+                {
+                    <div class="carousel-item @(first ? "active" : "")">
+                        <section class="hero d-flex align-items-center justify-content-center text-center"
+                                 style="background: url('@img') center/cover no-repeat;">
+                            <div class="overlay"></div>
+                            <div class="hero-content">
+                                <h1 class="display-5 fw-bold">Chăm sóc sức khỏe toàn diện</h1>
+                                <p class="lead mb-4">Nhà Thuốc – Uy tín và chất lượng cho mọi gia đình</p>
+                                <a href="~/Product/Index" class="btn btn-warning btn-lg text-dark fw-semibold">Xem sản phẩm</a>
+                            </div>
+                        </section>
+                    </div>
+                    first = false;
+                }
+            }
         </div>
-    </section>
+
+        <!-- Nút điều hướng -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+
+
 
     <!-- Render Body -->
     <div class="container my-5">
         @RenderBody()
     </div>
-
+    <a href="/Cart" class="cart-float-btn" id="cartBtn" title="Giỏ hàng">
+        <i class="bi bi-cart-fill"></i>
+    </a>
     <!-- Footer -->
     <footer>
         <div class="container">
@@ -238,5 +333,44 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const cartBtn = document.getElementById('cartBtn');
+        let isDragging = false;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        cartBtn.addEventListener('mousedown', function (e) {
+            isDragging = true;
+            offsetX = e.clientX - cartBtn.getBoundingClientRect().left;
+            offsetY = e.clientY - cartBtn.getBoundingClientRect().top;
+            cartBtn.style.transition = 'none'; // bỏ animation khi kéo
+        });
+
+        document.addEventListener('mousemove', function (e) {
+            if (isDragging) {
+                let x = e.clientX - offsetX;
+                let y = e.clientY - offsetY;
+
+                // Giới hạn trong viewport
+                const maxX = window.innerWidth - cartBtn.offsetWidth;
+                const maxY = window.innerHeight - cartBtn.offsetHeight;
+                if (x < 0) x = 0;
+                if (y < 0) y = 0;
+                if (x > maxX) x = maxX;
+                if (y > maxY) y = maxY;
+
+                cartBtn.style.left = x + 'px';
+                cartBtn.style.top = y + 'px';
+            }
+        });
+
+        document.addEventListener('mouseup', function () {
+            if (isDragging) {
+                isDragging = false;
+                cartBtn.style.transition = 'transform 0.1s'; // bật lại animation
+            }
+        });
+    </script>
+    @RenderSection("Scripts", required: false)
 </body>
 </html>

@@ -1,28 +1,109 @@
-﻿@model List<QuanLyNhaThuoc.Models.Categories>
+﻿@using System.Linq
+@model List<QuanLyNhaThuoc.Models.Categories>
 
 @{
-    ViewBag.Title = "Loại Sản Phẩm";
-    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
-}
-<a href="/Admin/Categories/Create">Thêm Loại Sản Phẩm</a>
-<table class="table">
-    <tr>
-        <th>Mã loại</th>
-        <th>Tên loại</th>
-    </tr>
-    @foreach (var item in Model)
+    ViewBag.Title = "Quản lý Loại Sản Phẩm";
+    if (User.IsInRole("Admin"))
     {
-        <tr>
-            <td>@item.maLoai</td>
-            <td>@item.tenLoai</td>
-            <th>
-                <a href="~/Admin/Categories/Delete/@item.maLoai"
-                   style="color:red"
-                   onclick="return confirm('Bạn có chắc chắn muốn xóa loại thuốc này không?');">
-                    <b>XÓA</b>
-                </a>
-            </th>
-        </tr>
+        Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
     }
-</table>
+    else
+    {
+        Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+    }
 
+    // Gom nhóm theo đối tượng mới (gồm ID và Tên) để tránh lỗi string
+    var groupedList = Model.GroupBy(x => new
+    {
+        MaID = x.Styles != null ? x.Styles.MaLoaiDanhMuc : -1,
+        TenHienThi = x.Styles != null ? x.Styles.TenLoaiDanhMuc : "Chưa phân loại"
+    })
+.OrderBy(g => g.Key.MaID)
+.ToList();
+
+    int firstTab = 0;
+    int firstContent = 0;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="text-primary">@ViewBag.Title</h2>
+        <a href="/Admin/Categories/Create" class="btn btn-primary shadow-sm">
+            <i class="bi bi-plus-circle"></i> Thêm mới
+        </a>
+    </div>
+
+    <ul class="nav nav-tabs" id="categoryTab" role="tablist">
+        @foreach (var group in groupedList)
+        {
+            string activeClass = (firstTab == 0) ? "active" : "";
+            string uniqueId = "tab-" + group.Key.MaID;
+
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @activeClass fw-bold"
+                        id="@uniqueId-btn"
+                        data-bs-toggle="tab"
+                        data-bs-target="#@uniqueId"
+                        type="button"
+                        role="tab">
+                    @group.Key.TenHienThi
+                    <span class="badge bg-secondary ms-1">@group.Count()</span>
+                </button>
+            </li>
+            firstTab++;
+        }
+    </ul>
+
+    <div class="tab-content pt-3 border border-top-0 bg-white p-3 shadow-sm rounded-bottom" id="categoryTabContent">
+        @foreach (var group in groupedList)
+        {
+            string activeClass = (firstContent == 0) ? "show active" : "";
+            string uniqueId = "tab-" + group.Key.MaID;
+
+            <div class="tab-pane fade @activeClass" id="@uniqueId" role="tabpanel">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light text-secondary text-uppercase small">
+                        <tr>
+                            <th style="width: 10%">Mã loại</th>
+                            <th style="width: 70%">Tên danh mục con</th>
+                            <th style="width: 20%" class="text-center">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in group)
+                        {
+                            <tr>
+                                <td>#@item.maLoai</td>
+                                <td class="fw-bold text-dark">@item.tenLoai</td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group">
+                                        <a href="@Url.Action("Edit", "Categories", new { id = item.maLoai, area = "Admin" })"
+                                           class="btn btn-sm btn-outline-success"
+                                           title="Sửa danh mục">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+
+                                        <a href="@Url.Action("Delete", "Categories", new { id = item.maLoai, area = "Admin" })"
+                                           class="btn btn-sm btn-outline-danger"
+                                           title="Xóa danh mục"
+                                           onclick="return confirm('Bạn có chắc chắn muốn xóa danh mục: @item.tenLoai không?');">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (!group.Any())
+                {
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                        Chưa có danh mục nào trong nhóm này.
+                    </div>
+                }
+            </div>
+            firstContent++;
+        }
+    </div>
+</div>

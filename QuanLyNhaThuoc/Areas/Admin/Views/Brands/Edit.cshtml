@@ -1,50 +1,82 @@
 ﻿@model QuanLyNhaThuoc.Models.Brands
 
 @{
-    ViewBag.Title = "Edit";
-    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
+    ViewBag.Title = "Cập nhật Nhà Cung Cấp";
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
 }
 
-<h2 class="text-center">@ViewBag.Title</h2>
-@using (Html.BeginForm("Edit", "Brands", new { area = "Admin" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
-{
-    <input type="hidden" name="maNCC" value="@Model.maNCC" />
-    <div class="row my-2">
-        <div class="col-md-2"></div>
-        <div class="col-md-6">
-            @Html.LabelFor(m => m.tenNCC, "Tên nhà cung cấp")
-            @Html.TextBoxFor(m => m.tenNCC, new { @class = "form-control" })
-            @Html.ValidationMessageFor(m => m.tenNCC)
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow border-0">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0 fw-bold text-uppercase"><i class="bi bi-pencil-square me-2"></i>@ViewBag.Title</h5>
+                </div>
+                <div class="card-body p-4">
+                    @using (Html.BeginForm("Edit", "Brands", new { area = "Admin" }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.maNCC)
+                        @* Cần HiddenFor ID để controller biết đang sửa ai *@
+
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(m => m.tenNCC, "Tên Nhà Cung Cấp", new { @class = "form-label fw-bold" })
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-building"></i></span>
+                                    @Html.TextBoxFor(m => m.tenNCC, new { @class = "form-control" })
+                                </div>
+                                @Html.ValidationMessageFor(m => m.tenNCC, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(m => m.QuocGia, "Quốc Gia", new { @class = "form-label fw-bold" })
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-globe"></i></span>
+                                    @Html.TextBoxFor(m => m.QuocGia, new { @class = "form-control" })
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(m => m.email, "Email", new { @class = "form-label fw-bold" })
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                                    @Html.TextBoxFor(m => m.email, new { @class = "form-control", type = "email" })
+                                </div>
+                                @Html.ValidationMessageFor(m => m.email, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(m => m.SDT, "Số Điện Thoại", new { @class = "form-label fw-bold" })
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-telephone"></i></span>
+                                    @Html.TextBoxFor(m => m.SDT, new { @class = "form-control" })
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            @Html.LabelFor(m => m.diaChi, "Địa Chỉ", new { @class = "form-label fw-bold" })
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-geo-alt"></i></span>
+                                @Html.TextBoxFor(m => m.diaChi, new { @class = "form-control" })
+                            </div>
+                            @Html.ValidationMessageFor(m => m.diaChi, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="d-flex justify-content-center gap-2 pt-3 border-top">
+                            <button type="submit" class="btn btn-success px-4 fw-bold shadow-sm">
+                                <i class="bi bi-check-circle me-1"></i> Cập nhật
+                            </button>
+                            <a href="@Url.Action("Index", "Brands", new {area = "Admin"})" class="btn btn-outline-secondary px-4">Quay lại</a>
+                        </div>
+                    }
+                </div>
+            </div>
         </div>
     </div>
-
-    <div class="row my-2">
-        <div class="col-md-2"></div>
-        <div class="col-md-6">
-            @Html.LabelFor(m => m.diaChi, "Đia chỉ")
-            @Html.TextBoxFor(m => m.diaChi, new { @class = "form-control" })
-            @Html.ValidationMessageFor(m => m.diaChi)
-        </div>
-    </div>
-
-    <div class="row my-2">
-        <div class="col-md-2"></div>
-        <div class="col-md-6">
-            @Html.LabelFor(m => m.SDT, "Số điện thoại")
-            @Html.TextBoxFor(m => m.SDT, new { @class = "form-control" })
-            @Html.ValidationMessageFor(m => m.SDT)
-        </div>
-    </div>
-
-    <div class="row my-2">
-        <div class="col-md-2"></div>
-        <div class="col-md-6">
-            <input type="submit" value="Cập nhật nhà cung cấp" class="btn btn-primary" />
-        </div>
-    </div>
-}
-
-@Html.ValidationSummary(true, "", new { @class = "text-danger" })
-
-
-
+</div>

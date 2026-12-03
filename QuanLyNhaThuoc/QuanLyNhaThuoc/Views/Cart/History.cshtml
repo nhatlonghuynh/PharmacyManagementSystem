@@ -1,0 +1,39 @@
+﻿@model List<QuanLyNhaThuoc.Models.Order>
+
+@{
+    ViewBag.Title = "Lịch sử đặt hàng";
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+}
+
+<h2 class="text-center text-primary mt-3">📜 Lịch sử đặt hàng</h2>
+
+<table class="table table-bordered table-striped mt-4">
+    <thead class="table-warning">
+        <tr>
+            <th>Mã HĐ</th>
+            <th>Ngày đặt</th>
+            <th>Tổng tiền</th>
+            <th>Trạng thái</th>
+            <th>Ghi chú</th>
+            <th>Chi tiết</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in Model)
+        {
+            <tr>
+                <td>@order.MaHD</td>
+                <td>@order.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@order.TongTien.ToString("N0") ₫</td>
+                <td>@order.TrangThai</td>
+                <td>@order.GhiChu</td>
+                <td>
+                    <a href="@Url.Action("OrderDetails", "Cart", new { id = order.MaHD })"
+                       class="btn btn-sm btn-outline-primary">
+                        Xem chi tiết
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

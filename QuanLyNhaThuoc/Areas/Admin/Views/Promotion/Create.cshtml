@@ -1,94 +1,97 @@
 ﻿@model QuanLyNhaThuoc.Models.Promotion
 
 @{
-    ViewBag.Title = "Thêm Khuyến Mãi";
-    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml";
+    ViewBag.Title = "Thêm Chương Trình Khuyến Mãi";
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
 }
 
-<h2 class="text-center">@ViewBag.Title</h2>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow border-0 rounded-3">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0 fw-bold text-uppercase"><i class="bi bi-gift-fill me-2"></i>@ViewBag.Title</h5>
+                </div>
 
-@using (Html.BeginForm("Create", "Promotion", new { area = "Admin" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
-{
-    <div class="row my-2">
-        <div class="col-md-2"></div>
-        <div class="col-md-6">
-            @Html.LabelFor(m => m.TenKM, "Tên khuyến mãi")
-            @Html.TextBoxFor(m => m.TenKM, new { @class = "form-control" })
-            @Html.ValidationMessageFor(m => m.TenKM)
+                <div class="card-body p-4">
+                    @using (Html.BeginForm("Create", "Promotion", new { area = "Admin" }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                        <div class="row">
+                            <div class="col-md-6 border-end">
+                                <h6 class="text-primary fw-bold mb-3 border-bottom pb-2">Thông tin chương trình</h6>
+
+                                <div class="mb-3">
+                                    @Html.LabelFor(m => m.TenKM, "Tên khuyến mãi", new { @class = "form-label fw-bold" })
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="bi bi-tag"></i></span>
+                                        @Html.TextBoxFor(m => m.TenKM, new { @class = "form-control", placeholder = "VD: Mừng khai trương..." })
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.TenKM, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="mb-3">
+                                    @Html.LabelFor(m => m.MoTa, "Mô tả chi tiết", new { @class = "form-label fw-bold" })
+                                    @Html.TextAreaFor(m => m.MoTa, new { @class = "form-control", rows = 4, placeholder = "Nhập nội dung mô tả..." })
+                                    @Html.ValidationMessageFor(m => m.MoTa, "", new { @class = "text-danger small" })
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 ps-md-4">
+                                <h6 class="text-success fw-bold mb-3 border-bottom pb-2">Giá trị ưu đãi & Thời gian</h6>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        @Html.LabelFor(m => m.PhanTramKM, "Giảm theo %", new { @class = "form-label fw-bold" })
+                                        <div class="input-group">
+                                            @Html.TextBoxFor(m => m.PhanTramKM, new { @class = "form-control text-center fw-bold text-danger", type = "number", min = "0", max = "100" })
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.PhanTramKM, "", new { @class = "text-danger small" })
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        @Html.LabelFor(m => m.TienGiam, "Giảm tiền mặt", new { @class = "form-label fw-bold" })
+                                        <div class="input-group">
+                                            @Html.TextBoxFor(m => m.TienGiam, new { @class = "form-control text-end fw-bold text-success", type = "number", min = "0", step = "1000" })
+                                            <span class="input-group-text">VNĐ</span>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.TienGiam, "", new { @class = "text-danger small" })
+                                    </div>
+                                </div>
+                                <small class="text-muted fst-italic d-block mb-3">* Nhập 1 trong 2 hoặc cả hai (tùy logic xử lý).</small>
+
+                                <div class="mb-3">
+                                    @Html.LabelFor(m => m.NgayBatDau, "Ngày bắt đầu", new { @class = "form-label fw-bold" })
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="bi bi-calendar-event"></i></span>
+                                        @Html.TextBoxFor(m => m.NgayBatDau, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.NgayBatDau, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="mb-3">
+                                    @Html.LabelFor(m => m.NgayKetThuc, "Ngày kết thúc", new { @class = "form-label fw-bold" })
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="bi bi-calendar-check"></i></span>
+                                        @Html.TextBoxFor(m => m.NgayKetThuc, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.NgayKetThuc, "", new { @class = "text-danger small" })
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-center gap-2 pt-4 border-top mt-2">
+                            <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm">
+                                <i class="bi bi-plus-circle me-1"></i> Tạo khuyến mãi
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary px-4">Quay lại</a>
+                        </div>
+                    }
+                </div>
+            </div>
         </div>
     </div>
-
-    <div class="row my-2">
-        <div class="col-md-2"></div>
-        <div class="col-md-6">
-            @Html.LabelFor(m => m.MoTa, "Mô tả")
-            @Html.TextBoxFor(m => m.MoTa, new { @class = "form-control" })
-            @Html.ValidationMessageFor(m => m.MoTa)
-        </div>
-    </div>
-
-    <div class="row my-2">
-        <div class="col-md-2"></div>
-        <div class="col-md-6">
-            @Html.LabelFor(m => m.hinhAnh, "Ảnh")
-            <input type="file" name="imageFile" id="imageFile" class="form-control" />
-            @Html.ValidationMessageFor(m => m.hinhAnh)
-        </div>
-    </div>
-
-    <div class="row my-2">
-        <div class="col-md-2"></div>
-        <div class="col-md-6">
-            @Html.LabelFor(m => m.GiaTri, "Giá trị")
-            @Html.TextBoxFor(m => m.GiaTri, new
-            {
-                @class = "form-control",
-                type = "number",
-                min = "0",
-                step = "1"
-            })
-            @Html.ValidationMessageFor(m => m.GiaTri)
-        </div>
-    </div>
-
-    <div class="row my-2">
-        <div class="col-md-2"></div>
-        <div class="col-md-6">
-            @Html.LabelFor(m => m.DieuKien, "Điều kiện")
-            @Html.TextBoxFor(m => m.DieuKien, new
-            {
-                @class = "form-control",
-                type = "number",
-                min = "0",
-                step = "1"
-            })
-            @Html.ValidationMessageFor(m => m.DieuKien)
-        </div>
-    </div>
-
-    <div class="row my-2">
-        <div class="col-md-2"></div>
-        <div class="col-md-6">
-            @Html.LabelFor(m => m.NgayBatDau, "Ngày bắt đầu")
-            @Html.TextBoxFor(m => m.NgayBatDau, new { @class = "form-control", type = "date" })
-            @Html.ValidationMessageFor(m => m.NgayBatDau)
-        </div>
-    </div>
-
-    <div class="row my-2">
-        <div class="col-md-2"></div>
-        <div class="col-md-6">
-            @Html.LabelFor(m => m.NgayKetThuc, "Ngày kết thúc")
-            @Html.TextBoxFor(m => m.NgayKetThuc, new { @class = "form-control", type = "date" })
-            @Html.ValidationMessageFor(m => m.NgayKetThuc)
-        </div>
-    </div>
-
-    <div class="row my-2">
-        <div class="col-md-2"></div>
-        <div class="col-md-6">
-            <input type="submit" value="Thêm khuyến mãi" class="btn btn-primary" />
-        </div>
-    </div>
-}
-
+</div>

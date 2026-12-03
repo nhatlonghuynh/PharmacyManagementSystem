@@ -1,0 +1,104 @@
+﻿@model IEnumerable<QuanLyNhaThuoc.Models.Customer>
+
+@{
+    ViewBag.Title = "Quản lý Khách hàng";
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3 d-flex flex-column flex-md-row justify-content-between align-items-center">
+            <h5 class="mb-2 mb-md-0 fw-bold text-primary text-uppercase">
+                <i class="bi bi-people-fill me-2"></i>Danh sách Khách hàng
+            </h5>
+
+            @using (Html.BeginForm("Index", "Customer", FormMethod.Get, new { @class = "d-flex w-100 w-md-auto", role = "search" }))
+            {
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="searchString" class="form-control border-start-0 ps-0"
+                           placeholder="Tìm tên hoặc SĐT..." value="@Request.QueryString["searchString"]">
+                    <button class="btn btn-primary px-4" type="submit">Tìm</button>
+                </div>
+            }
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary small text-uppercase fw-bold">
+                        <tr>
+                            <th class="ps-4" style="width: 25%;">Họ và Tên</th>
+                            <th style="width: 15%;">Số điện thoại</th>
+                            <th style="width: 25%;">Email / Tài khoản</th>
+                            <th style="width: 20%;">Địa chỉ</th>
+                            <th class="text-center" style="width: 15%;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex justify-content-center align-items-center me-3"
+                                                 style="width: 40px; height: 40px; font-weight: bold;">
+                                                @(item.HoTen.Substring(0, 1).ToUpper())
+                                            </div>
+                                            <div>
+                                                <span class="fw-bold text-dark">@item.HoTen</span>
+                                                <br />
+                                                <small class="text-muted" style="font-size: 0.75rem;">ID: #@item.MaKH</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-semibold text-dark">@item.SoDienThoai</span>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.Account.Email))
+                                        {
+                                            <div class="text-muted small"><i class="bi bi-envelope me-1"></i>@item.Account.Email</div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted fst-italic small">---</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="text-muted small text-truncate d-inline-block" style="max-width: 200px;" title="@item.DiaChi">
+                                            @(string.IsNullOrEmpty(item.DiaChi) ? "---" : item.DiaChi)
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <a href="@Url.Action("CustomerOrders", new { id = item.MaKH })"
+                                           class="btn btn-sm btn-outline-info shadow-sm fw-bold"
+                                           title="Xem lịch sử đơn hàng">
+                                            <i class="bi bi-clock-history me-1"></i> Lịch sử
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="bi bi-person-x fs-1 d-block mb-3"></i>
+                                    Không tìm thấy khách hàng nào.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer bg-white border-top-0 py-3">
+            <small class="text-muted">Hiển thị @Model.Count() khách hàng.</small>
+        </div>
+    </div>
+</div>

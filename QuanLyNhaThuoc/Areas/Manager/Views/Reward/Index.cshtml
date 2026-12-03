@@ -1,0 +1,132 @@
+﻿@model IEnumerable<QuanLyNhaThuoc.Models.ItemReward>
+
+@{
+    ViewBag.Title = "Kho Quà Thưởng";
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+}
+
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0 fw-bold text-primary text-uppercase">
+                <i class="bi bi-gift-fill me-2"></i>Danh sách Quà Đổi Điểm
+            </h5>
+        </div>
+        <a href="@Url.Action("Create", "Reward", new {area = "Manager"})" class="btn btn-primary rounded-pill shadow-sm px-4">
+            <i class="bi bi-plus-lg me-1"></i> Thêm quà mới
+        </a>
+        <a href="@Url.Action("Create", "Coupon", new {area = "Manager"})" class="btn btn-primary rounded-pill shadow-sm px-4">
+            <i class="bi bi-plus-lg me-1"></i> Thêm phiếu giảm giá mới
+        </a>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-secondary small text-uppercase">
+                    <tr>
+                        <th style="width: 100px;" class="ps-4">Hình ảnh</th>
+                        <th style="width: 25%;">Tên quà tặng</th>
+                        <th style="width: 15%;" class="text-center">Điểm đổi</th>
+                        <th style="width: 15%;" class="text-center">Tồn kho</th>
+                        <th style="width: 20%;">Loại quà</th>
+                        <th style="width: 15%;" class="text-end pe-4">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <img src="@Url.Content("~/Images/Rewards/" + (string.IsNullOrEmpty(item.HinhAnh) ? "default_gift.png" : item.HinhAnh))"
+                                         class="rounded border bg-light shadow-sm"
+                                         style="width: 60px; height: 60px; object-fit: cover;"
+                                         alt="@item.TenQua" />
+                                </td>
+
+                                <td>
+                                    <span class="fw-bold text-dark">@item.TenQua</span>
+                                </td>
+
+                                <td class="text-center">
+                                    <span class="badge bg-warning text-dark border border-warning rounded-pill px-3">
+                                        @string.Format("{0:N0}", item.DiemYeuCau) điểm
+                                    </span>
+                                </td>
+
+                                <td class="text-center">
+                                    @if (item.SoLuong > 10)
+                                    {
+                                        <span class="fw-bold text-success">@item.SoLuong</span>
+                                    }
+                                    else if (item.SoLuong > 0)
+                                    {
+                                        <span class="fw-bold text-warning">@item.SoLuong (Sắp hết)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Hết hàng</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (item.MaPhieuGiamGia != null)
+                                    {
+                                        <div class="d-flex align-items-center text-primary">
+                                            <i class="bi bi-ticket-perforated-fill fs-5 me-2"></i>
+                                            <div>
+                                                <small class="d-block fw-bold">Voucher Giảm giá</small>
+                                                <small class="text-muted">
+                                                    @(item.Coupon != null ? item.Coupon.TenPhieu : "Mã phiếu #" + item.MaPhieuGiamGia)
+                                                </small>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="d-flex align-items-center text-secondary">
+                                            <i class="bi bi-box-seam-fill fs-5 me-2"></i>
+                                            <div>
+                                                <small class="d-block fw-bold">Quà hiện vật</small>
+                                                <small class="text-muted">Giao tại quầy</small>
+                                            </div>
+                                        </div>
+                                    }
+                                </td>
+
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a href="@Url.Action("Edit", "Reward", new { id = item.Id, area = "Manager" })"
+                                           class="btn btn-sm btn-outline-success"
+                                           title="Sửa thông tin">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+
+                                        @using (Html.BeginForm("Delete", "Reward", new { id = item.Id, area = "Manager" }, FormMethod.Post, new { onsubmit = "return confirm('Bạn có chắc chắn muốn xóa quà: " + item.TenQua + " không?');" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-gift fs-1 d-block mb-2"></i>
+                                Chưa có quà thưởng nào trong kho.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

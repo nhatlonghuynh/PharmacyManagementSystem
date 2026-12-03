@@ -1,0 +1,233 @@
+﻿@model QuanLyNhaThuoc.Models.PurchaseRequest
+@{
+    ViewBag.Title = "Lập Phiếu Đề Xuất Nhập Hàng";
+
+    // Phân quyền Layout
+    if (User.IsInRole("Manager"))
+    {
+        Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+    }
+    else
+    {
+        Layout = "~/Areas/Warehouse_Staff/Views/Shared/WarehouseStaff_LayoutPage1.cshtml";
+    }
+
+    // Lấy danh sách sản phẩm để chọn thêm (Ép kiểu dynamic để tránh lỗi RuntimeBinder)
+    var allProducts = ViewBag.AllProducts as List<QuanLyNhaThuoc.ViewModel.ProductSelectionViewModel>;
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 bg-primary text-white">
+        <h5 class="m-0 font-weight-bold"><i class="fas fa-layer-group me-2"></i>Tạo Đề Xuất (Gom đơn)</h5>
+    </div>
+    <div class="card-body">
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label class="fw-bold">Ghi chú chung:</label>
+                <textarea name="GhiChu" class="form-control" rows="1" placeholder="Nhập ghi chú..."></textarea>
+            </div>
+            <hr />
+
+            <div class="card bg-light mb-3">
+                <div class="card-body py-2">
+                    <div class="row align-items-end">
+                        <div class="col-md-4">
+                            <label class="fw-bold small">Bước 1: Chọn Nhà Cung Cấp</label>
+                            @Html.DropDownList("FilterNCC", (SelectList)ViewBag.MaNCC, "-- Chọn NCC để lọc --", new { @class = "form-control", id = "ddlNhaCungCap", onchange = "loadProducts()" })
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="fw-bold small">Bước 2: Chọn Sản Phẩm</label>
+                            <select id="selectProduct" class="form-control" disabled>
+                                <option value="">-- Vui lòng chọn NCC trước --</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-success w-100" id="btnAdd" onclick="addProductRow()" disabled>
+                                <i class="fas fa-plus"></i> Thêm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h6 class="fw-bold text-secondary mt-3">Danh sách sản phẩm đã chọn</h6>
+            <table class="table table-bordered table-hover" id="tblProducts">
+                <thead class="bg-white text-center align-middle">
+                    <tr>
+                        <th class="text-start">Tên Sản Phẩm</th>
+                        <th>Nhà Cung Cấp</th>
+                        <th width="120px">Số Lượng</th>
+                        <th width="150px">Giá Dự Kiến</th>
+                        <th>Thành Tiền</th>
+                        <th width="50px">Xóa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.ChiTietDeXuats != null)
+                    {
+                        foreach (var item in Model.ChiTietDeXuats)
+                        {
+                            <tr class="product-row">
+                                <td>
+                                    <input type="hidden" name="maSP" value="@item.MaSP" />
+                                    <input type="hidden" name="maNCCs" value="@item.SanPham.maNCC" />
+                                    <span class="fw-bold text-primary">@item.SanPham.tenSP</span>
+                                    <span class="badge bg-warning text-dark ms-2">Gợi ý</span>
+                                </td>
+                                <td class="text-center"><span class="badge bg-info text-dark">@item.SanPham.Brand.tenNCC</span></td>
+                                <td><input type="number" name="soLuong" class="form-control qty-input text-center" value="@item.SoLuongDeXuat" min="1" onchange="updateTotal(this)"></td>
+                                <td><input type="number" name="donGia" class="form-control price-input text-end" value="@((int)item.GiaDuKien)" min="0" onchange="updateTotal(this)"></td>
+                                <td class="total-cell text-end fw-bold">@string.Format("{0:N0}", item.ThanhTienDuKien)</td>
+                                <td class="text-center"><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)"><i class="fas fa-trash"></i></button></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="bg-light fw-bold">
+                        <td colspan="4" class="text-end">TỔNG CỘNG:</td>
+                        <td class="text-end text-danger fs-5" id="grandTotal">0</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="text-end mt-4">
+                <a href="@Url.Action("Index")" class="btn btn-secondary me-2">Quay lại</a>
+                <button type="submit" class="btn btn-primary btn-lg shadow">
+                    <i class="fas fa-save me-2"></i> Gửi
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    // 1. Hàm gọi AJAX khi thay đổi NCC
+    function loadProducts() {
+        var nccId = $('#ddlNhaCungCap').val();
+        var select = $('#selectProduct');
+        var btn = $('#btnAdd');
+
+        if (!nccId) {
+            select.html('<option value="">-- Vui lòng chọn NCC trước --</option>').prop('disabled', true);
+            btn.prop('disabled', true);
+            return;
+        }
+
+        // Hiện trạng thái đang tải
+        select.html('<option>Đang tải dữ liệu...</option>').prop('disabled', true);
+
+        $.ajax({
+            url: '@Url.Action("GetProductsByNCC", "PurchaseRequest")',
+            type: 'POST',
+            data: { nccId: nccId },
+            success: function (data) {
+                select.empty();
+                if (data.length === 0) {
+                    select.append('<option value="">-- NCC này chưa có sản phẩm nào --</option>');
+                    btn.prop('disabled', true);
+                } else {
+                    select.append('<option value="">-- Chọn sản phẩm --</option>');
+                    $.each(data, function (i, item) {
+                        // Gán data attribute để dùng khi AddRow
+                        select.append(`<option value="${item.maSP}"
+                                       data-price="${item.GiaNhap}"
+                                       data-ncc-name="${item.TenNCC}"
+                                       data-ncc-id="${item.maNCC}">
+                                       ${item.tenSP}
+                                       </option>`);
+                    });
+                    select.prop('disabled', false);
+                    btn.prop('disabled', false);
+                }
+            }
+        });
+    }
+
+    // 2. Hàm Thêm dòng vào bảng
+    function addProductRow() {
+        var select = $('#selectProduct');
+        var option = select.find(':selected');
+        var maSP = select.val();
+
+        if (!maSP) {
+            alert("Vui lòng chọn sản phẩm!");
+            return;
+        }
+
+        var tenSP = option.text();
+        var price = option.data('price') || 0;
+        var nccId = option.data('ncc-id');
+        var nccName = option.data('ncc-name');
+
+        // Kiểm tra trùng trong bảng
+        var exists = false;
+        $('input[name="maSP"]').each(function () {
+            if ($(this).val() == maSP) exists = true;
+        });
+
+        if (exists) {
+            alert('Sản phẩm này đã có trong danh sách bên dưới!');
+            return;
+        }
+
+        var tbody = $('#tblProducts tbody');
+        var tr = `
+            <tr class="product-row">
+                <td>
+                    <input type="hidden" name="maSP" value="${maSP}" />
+                    <input type="hidden" name="maNCCs" value="${nccId}" />
+                    <span class="fw-bold text-primary">${tenSP}</span>
+                    <span class="badge bg-success ms-2">Mới</span>
+                </td>
+                <td class="text-center"><span class="badge bg-info text-dark">${nccName}</span></td>
+                <td><input type="number" name="soLuong" class="form-control qty-input text-center" value="10" min="1" onchange="updateTotal(this)"></td>
+                <td><input type="number" name="donGia" class="form-control price-input text-end" value="${price}" min="0" onchange="updateTotal(this)"></td>
+                <td class="total-cell text-end fw-bold">${new Intl.NumberFormat('vi-VN').format(10 * price)}</td>
+                <td class="text-center"><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)"><i class="fas fa-trash"></i></button></td>
+            </tr>
+        `;
+        tbody.append(tr);
+        calcGrandTotal();
+
+        // Không reset dropdown NCC để user có thể chọn tiếp sản phẩm cùng NCC đó
+        // Chỉ reset ô sản phẩm
+        select.val('');
+    }
+
+    // 3. Hàm tính toán (Giữ nguyên)
+    function updateTotal(el) {
+        var row = $(el).closest('tr');
+        var q = row.find('.qty-input').val();
+        var p = row.find('.price-input').val();
+        row.find('.total-cell').text(new Intl.NumberFormat('vi-VN').format(q * p));
+        calcGrandTotal();
+    }
+
+    function removeRow(btn) {
+        $(btn).closest('tr').remove();
+        calcGrandTotal();
+    }
+
+    function calcGrandTotal() {
+        var sum = 0;
+        $('.product-row').each(function () {
+            var q = $(this).find('.qty-input').val();
+            var p = $(this).find('.price-input').val();
+            sum += (q * p);
+        });
+        $('#grandTotal').text(new Intl.NumberFormat('vi-VN').format(sum) + ' VND');
+    }
+
+    // Chạy khi load trang
+    $(document).ready(function() {
+        calcGrandTotal();
+    });
+</script>

@@ -23,6 +23,7 @@
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
+    <WebGreaseLibPath>..\packages\WebGrease.1.5.2\lib</WebGreaseLibPath>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -43,11 +44,26 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Antlr3.Runtime, Version=3.4.1.9004, Culture=neutral, PublicKeyToken=eb42632606e9261f, processorArchitecture=MSIL">
+      <HintPath>..\packages\Antlr.3.4.1.9004\lib\Antlr3.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938, processorArchitecture=MSIL">
+      <HintPath>..\packages\BouncyCastle.Cryptography.2.7.0-beta.98\lib\net461\BouncyCastle.Cryptography.dll</HintPath>
+    </Reference>
+    <Reference Include="DocumentFormat.OpenXml, Version=3.3.0.0, Culture=neutral, PublicKeyToken=8fb06cb64d019a17, processorArchitecture=MSIL">
+      <HintPath>..\packages\DocumentFormat.OpenXml.3.3.0\lib\net46\DocumentFormat.OpenXml.dll</HintPath>
+    </Reference>
+    <Reference Include="DocumentFormat.OpenXml.Framework, Version=3.3.0.0, Culture=neutral, PublicKeyToken=8fb06cb64d019a17, processorArchitecture=MSIL">
+      <HintPath>..\packages\DocumentFormat.OpenXml.Framework.3.3.0\lib\net46\DocumentFormat.OpenXml.Framework.dll</HintPath>
+    </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="itextsharp, Version=5.5.13.4, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\iTextSharp.5.5.13.4\lib\net461\itextsharp.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.AspNet.Identity.Core, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Identity.Core.2.2.4\lib\net45\Microsoft.AspNet.Identity.Core.dll</HintPath>
@@ -58,12 +74,54 @@
     <Reference Include="Microsoft.AspNet.Identity.Owin, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Identity.Owin.2.2.4\lib\net45\Microsoft.AspNet.Identity.Owin.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.AspNet.WebHooks.Common, Version=1.2.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebHooks.Common.1.2.2\lib\net45\Microsoft.AspNet.WebHooks.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.6.0.0\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.HashCode, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.HashCode.6.0.0\lib\net462\Microsoft.Bcl.HashCode.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=4.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\lib\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.Extensions.Configuration, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Configuration.3.1.32\lib\netstandard2.0\Microsoft.Extensions.Configuration.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Configuration.Abstractions, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Configuration.Abstractions.3.1.32\lib\netstandard2.0\Microsoft.Extensions.Configuration.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Configuration.Binder, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Configuration.Binder.3.1.32\lib\netstandard2.0\Microsoft.Extensions.Configuration.Binder.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.3.1.32\lib\net461\Microsoft.Extensions.DependencyInjection.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.3.1.32\lib\netstandard2.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Http, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Http.3.1.32\lib\netstandard2.0\Microsoft.Extensions.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.3.1.32\lib\netstandard2.0\Microsoft.Extensions.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.3.1.32\lib\netstandard2.0\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Options, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Options.3.1.32\lib\netstandard2.0\Microsoft.Extensions.Options.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Primitives, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Primitives.3.1.32\lib\netstandard2.0\Microsoft.Extensions.Primitives.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Owin, Version=4.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Owin.4.2.3\lib\net45\Microsoft.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.FileSystems, Version=4.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.FileSystems.4.2.3\lib\net45\Microsoft.Owin.FileSystems.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Owin.Host.SystemWeb, Version=4.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Owin.Host.SystemWeb.4.2.3\lib\net45\Microsoft.Owin.Host.SystemWeb.dll</HintPath>
@@ -77,14 +135,106 @@
     <Reference Include="Microsoft.Owin.Security.OAuth, Version=4.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Owin.Security.OAuth.4.2.3\lib\net45\Microsoft.Owin.Security.OAuth.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Owin.StaticFiles, Version=4.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.StaticFiles.4.2.3\lib\net45\Microsoft.Owin.StaticFiles.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.Infrastructure, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Web.Infrastructure.2.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json.Bson, Version=1.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.Bson.1.0.2\lib\net45\Newtonsoft.Json.Bson.dll</HintPath>
     </Reference>
     <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
       <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
     </Reference>
+    <Reference Include="PagedList, Version=1.17.0.0, Culture=neutral, PublicKeyToken=abbb863e9397c5e1, processorArchitecture=MSIL">
+      <HintPath>..\packages\PagedList.1.17.0.0\lib\net40\PagedList.dll</HintPath>
+    </Reference>
+    <Reference Include="PagedList.Mvc, Version=4.5.0.0, Culture=neutral, PublicKeyToken=abbb863e9397c5e1, processorArchitecture=MSIL">
+      <HintPath>..\packages\PagedList.Mvc.4.5.0.0\lib\net40\PagedList.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="PayOS, Version=2.0.1.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\payOS.2.0.1\lib\netstandard2.0\PayOS.dll</HintPath>
+    </Reference>
+    <Reference Include="Rotativa, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Rotativa.1.7.3\lib\net461\Rotativa.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.Annotations, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ComponentModel.Annotations.4.7.0\lib\net461\System.ComponentModel.Annotations.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.IO, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Memory, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.6.3\lib\net462\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http, Version=4.1.1.3, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Net.Http.4.3.4\lib\net46\System.Net.Http.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Net.Http.Formatting, Version=6.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.6.0.0\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.6.1\lib\net462\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.4.3.0\lib\net462\System.Runtime.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.1.2\lib\net462\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
+    <Reference Include="System.Security.Cryptography.Algorithms, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Algorithms.4.3.0\lib\net463\System.Security.Cryptography.Algorithms.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Encoding, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Encoding.4.3.0\lib\net46\System.Security.Cryptography.Encoding.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Primitives, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Primitives.4.3.0\lib\net46\System.Security.Cryptography.Primitives.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.X509Certificates, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.X509Certificates.4.3.0\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Text.Encodings.Web, Version=6.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encodings.Web.6.0.1\lib\net461\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json, Version=6.0.0.11, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Json.6.0.11\lib\net461\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Transactions" />
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Cors, Version=5.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Cors.5.3.0\lib\net45\System.Web.Cors.dll</HintPath>
+    </Reference>
     <Reference Include="System.Web.DynamicData" />
     <Reference Include="System.Web.Entity" />
     <Reference Include="System.Web.ApplicationServices" />
@@ -97,8 +247,23 @@
     <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.Helpers.dll</HintPath>
     </Reference>
+    <Reference Include="System.Web.Http, Version=5.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Core.5.3.0\lib\net45\System.Web.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http.Cors, Version=5.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Cors.5.3.0\lib\net45\System.Web.Http.Cors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http.Owin, Version=5.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Owin.5.3.0\lib\net45\System.Web.Http.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http.WebHost, Version=5.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.WebHost.5.3.0\lib\net45\System.Web.Http.WebHost.dll</HintPath>
+    </Reference>
     <Reference Include="System.Web.Mvc, Version=5.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Mvc.5.3.0\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Optimization, Version=1.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
     </Reference>
     <Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Razor.3.3.0\lib\net45\System.Web.Razor.dll</HintPath>
@@ -119,11 +284,34 @@
     <Reference Include="System.Configuration" />
     <Reference Include="System.Web.Services" />
     <Reference Include="System.EnterpriseServices" />
-  </ItemGroup>
-  <ItemGroup>
-    <Reference Include="Microsoft.Web.Infrastructure">
-      <HintPath>..\packages\Microsoft.Web.Infrastructure.2.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    <Reference Include="Tesseract, Version=5.2.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Tesseract.5.2.0\lib\net48\Tesseract.dll</HintPath>
     </Reference>
+    <Reference Include="UglyToad.PdfPig, Version=0.1.13.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
+      <HintPath>..\packages\PdfPig.0.1.13-alpha-20251115-aef0a\lib\net471\UglyToad.PdfPig.dll</HintPath>
+    </Reference>
+    <Reference Include="UglyToad.PdfPig.Core, Version=0.1.13.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
+      <HintPath>..\packages\PdfPig.0.1.13-alpha-20251115-aef0a\lib\net471\UglyToad.PdfPig.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="UglyToad.PdfPig.DocumentLayoutAnalysis, Version=0.1.13.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
+      <HintPath>..\packages\PdfPig.0.1.13-alpha-20251115-aef0a\lib\net471\UglyToad.PdfPig.DocumentLayoutAnalysis.dll</HintPath>
+    </Reference>
+    <Reference Include="UglyToad.PdfPig.Fonts, Version=0.1.13.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
+      <HintPath>..\packages\PdfPig.0.1.13-alpha-20251115-aef0a\lib\net471\UglyToad.PdfPig.Fonts.dll</HintPath>
+    </Reference>
+    <Reference Include="UglyToad.PdfPig.Package, Version=0.1.13.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\PdfPig.0.1.13-alpha-20251115-aef0a\lib\net471\UglyToad.PdfPig.Package.dll</HintPath>
+    </Reference>
+    <Reference Include="UglyToad.PdfPig.Tokenization, Version=0.1.13.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
+      <HintPath>..\packages\PdfPig.0.1.13-alpha-20251115-aef0a\lib\net471\UglyToad.PdfPig.Tokenization.dll</HintPath>
+    </Reference>
+    <Reference Include="UglyToad.PdfPig.Tokens, Version=0.1.13.0, Culture=neutral, PublicKeyToken=605d367334e74123, processorArchitecture=MSIL">
+      <HintPath>..\packages\PdfPig.0.1.13-alpha-20251115-aef0a\lib\net471\UglyToad.PdfPig.Tokens.dll</HintPath>
+    </Reference>
+    <Reference Include="WebGrease, Version=1.5.2.14234, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\WebGrease.1.5.2\lib\WebGrease.dll</HintPath>
+    </Reference>
+    <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap-grid.css" />
@@ -142,9 +330,14 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\PagedList.css" />
     <Content Include="Global.asax" />
     <Content Include="Images\Au_Background.jpg" />
-    <Content Include="Images\ngay-phu-nu-viet-nam-tieng-anh-4.jpg" />
+    <Content Include="Images\ChuyenKhoang.jpg" />
+    <Content Include="Rotativa\help-wkhtmltoimage.txt" />
+    <Content Include="Rotativa\help-wkhtmltopdf.txt" />
+    <Content Include="Rotativa\wkhtmltoimage.exe" />
+    <Content Include="Rotativa\wkhtmltopdf.exe" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.esm.js" />
@@ -154,61 +347,160 @@
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ApiController\AccountController.cs" />
+    <Compile Include="ApiController\DanhMucController.cs" />
+    <Compile Include="ApiController\DiemThuongController.cs" />
+    <Compile Include="ApiController\HoaDonController.cs" />
+    <Compile Include="ApiController\LichSuDonHangController.cs" />
+    <Compile Include="ApiController\QuaTangController.cs" />
+    <Compile Include="ApiController\ThuocController.cs" />
+    <Compile Include="ApiController\UserAddress.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="Areas\Admin\AdminAreaRegistration.cs" />
     <Compile Include="Areas\Admin\Controllers\AccountController.cs" />
+    <Compile Include="Areas\Admin\Controllers\BackupController.cs" />
     <Compile Include="Areas\Admin\Controllers\BrandsController.cs" />
     <Compile Include="Areas\Admin\Controllers\CategoriesController.cs" />
+    <Compile Include="Areas\Admin\Controllers\CustomerController.cs" />
     <Compile Include="Areas\Admin\Controllers\EmployeesController.cs" />
     <Compile Include="Areas\Admin\Controllers\HomeController.cs" />
     <Compile Include="Areas\Admin\Controllers\ProductsController.cs" />
     <Compile Include="Areas\Admin\Controllers\PromotionController.cs" />
-    <Compile Include="Areas\Manager\Controllers\AccountController.cs" />
+    <Compile Include="Areas\Admin\Controllers\ReportController.cs" />
+    <Compile Include="Areas\Admin\Controllers\WarehouseReceiptController.cs" />
+    <Compile Include="Areas\Manager\Controllers\CouponController.cs" />
+    <Compile Include="Areas\Manager\Controllers\CustomerController.cs" />
     <Compile Include="Areas\Manager\Controllers\HomeController.cs" />
+    <Compile Include="Areas\Manager\Controllers\RewardController.cs" />
+    <Compile Include="Areas\Warehouse_Staff\Controllers\AccountController.cs" />
+    <Compile Include="Areas\Warehouse_Staff\Controllers\HomeController.cs" />
+    <Compile Include="Areas\Warehouse_Staff\Controllers\InventoryController.cs" />
+    <Compile Include="Areas\Warehouse_Staff\Controllers\PurchaseRequestController.cs" />
+    <Compile Include="Areas\Warehouse_Staff\Controllers\WarehouseReceiptController.cs" />
+    <Compile Include="Areas\Warehouse_Staff\WarehouseStaffAreaRegistration.cs" />
+    <Compile Include="Areas\Seller_Staff\Controllers\AccountController.cs" />
+    <Compile Include="Areas\Seller_Staff\Controllers\CartController.cs" />
+    <Compile Include="Areas\Seller_Staff\Controllers\HomeController.cs" />
+    <Compile Include="Areas\Seller_Staff\Controllers\ProductController.cs" />
+    <Compile Include="Areas\Seller_Staff\Controllers\SalesController.cs" />
+    <Compile Include="Areas\Seller_Staff\Seller_StaffAreaRegistration.cs" />
     <Compile Include="Areas\Manager\ManagerAreaRegistration.cs" />
-    <Compile Include="Areas\Seller\Controllers\AccountController.cs" />
-    <Compile Include="Areas\Seller\Controllers\HomeController.cs" />
-    <Compile Include="Areas\Seller\SellerAreaRegistration.cs" />
     <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\BaseController.cs" />
+    <Compile Include="Controllers\CartController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\ProductController.cs" />
+    <Compile Include="Controllers\ProfileController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
-    <Compile Include="IdentityMigration\202510090030343_I.cs" />
-    <Compile Include="IdentityMigration\202510090030343_I.Designer.cs">
-      <DependentUpon>202510090030343_I.cs</DependentUpon>
+    <Compile Include="IdentityMigration\202511292057090_Init.cs" />
+    <Compile Include="IdentityMigration\202511292057090_Init.Designer.cs">
+      <DependentUpon>202511292057090_Init.cs</DependentUpon>
     </Compile>
-    <Compile Include="IdentityMigration\202510090038013_A.cs" />
-    <Compile Include="IdentityMigration\202510090038013_A.Designer.cs">
-      <DependentUpon>202510090038013_A.cs</DependentUpon>
+    <Compile Include="IdentityMigration\202511292101338_RenameIdentityToVietnamese.cs" />
+    <Compile Include="IdentityMigration\202511292101338_RenameIdentityToVietnamese.Designer.cs">
+      <DependentUpon>202511292101338_RenameIdentityToVietnamese.cs</DependentUpon>
     </Compile>
-    <Compile Include="IdentityMigration\202510090123504_B.cs" />
-    <Compile Include="IdentityMigration\202510090123504_B.Designer.cs">
-      <DependentUpon>202510090123504_B.cs</DependentUpon>
+    <Compile Include="IdentityMigration\202511292105172_RenameColumnsToVietnamese.cs" />
+    <Compile Include="IdentityMigration\202511292105172_RenameColumnsToVietnamese.Designer.cs">
+      <DependentUpon>202511292105172_RenameColumnsToVietnamese.cs</DependentUpon>
     </Compile>
-    <Compile Include="IdentityMigration\202510090418197_C.cs" />
-    <Compile Include="IdentityMigration\202510090418197_C.Designer.cs">
-      <DependentUpon>202510090418197_C.cs</DependentUpon>
+    <Compile Include="IdentityMigration\202511292109025_RenameColumnsToVietnamese2.cs" />
+    <Compile Include="IdentityMigration\202511292109025_RenameColumnsToVietnamese2.Designer.cs">
+      <DependentUpon>202511292109025_RenameColumnsToVietnamese2.cs</DependentUpon>
     </Compile>
-    <Compile Include="IdentityMigration\202510161223430_UpdateYourModel.cs" />
-    <Compile Include="IdentityMigration\202510161223430_UpdateYourModel.Designer.cs">
-      <DependentUpon>202510161223430_UpdateYourModel.cs</DependentUpon>
+    <Compile Include="IdentityMigration\202511292118535_RenameColumnsToVietnamese3.cs" />
+    <Compile Include="IdentityMigration\202511292118535_RenameColumnsToVietnamese3.Designer.cs">
+      <DependentUpon>202511292118535_RenameColumnsToVietnamese3.cs</DependentUpon>
     </Compile>
-    <Compile Include="IdentityMigration\202510201213390_CreateTableKhuyenMai.cs" />
-    <Compile Include="IdentityMigration\202510201213390_CreateTableKhuyenMai.Designer.cs">
-      <DependentUpon>202510201213390_CreateTableKhuyenMai.cs</DependentUpon>
+    <Compile Include="IdentityMigration\202512010009036_updaterewardhistorytable.cs" />
+    <Compile Include="IdentityMigration\202512010009036_updaterewardhistorytable.Designer.cs">
+      <DependentUpon>202512010009036_updaterewardhistorytable.cs</DependentUpon>
     </Compile>
-    <Compile Include="IdentityMigration\202510201330462_khoakm.cs" />
-    <Compile Include="IdentityMigration\202510201330462_khoakm.Designer.cs">
-      <DependentUpon>202510201330462_khoakm.cs</DependentUpon>
+    <Compile Include="IdentityMigration\202512010011383_updaterewardhistorytable2.cs" />
+    <Compile Include="IdentityMigration\202512010011383_updaterewardhistorytable2.Designer.cs">
+      <DependentUpon>202512010011383_updaterewardhistorytable2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="IdentityMigration\202512010012218_updaterewardhistorytable3.cs" />
+    <Compile Include="IdentityMigration\202512010012218_updaterewardhistorytable3.Designer.cs">
+      <DependentUpon>202512010012218_updaterewardhistorytable3.cs</DependentUpon>
+    </Compile>
+    <Compile Include="IdentityMigration\202512010016532_updaterewardhistorytable4.cs" />
+    <Compile Include="IdentityMigration\202512010016532_updaterewardhistorytable4.Designer.cs">
+      <DependentUpon>202512010016532_updaterewardhistorytable4.cs</DependentUpon>
+    </Compile>
+    <Compile Include="IdentityMigration\202512012042079_update0212.cs" />
+    <Compile Include="IdentityMigration\202512012042079_update0212.Designer.cs">
+      <DependentUpon>202512012042079_update0212.cs</DependentUpon>
+    </Compile>
+    <Compile Include="IdentityMigration\202512012321517_update0212_2.cs" />
+    <Compile Include="IdentityMigration\202512012321517_update0212_2.Designer.cs">
+      <DependentUpon>202512012321517_update0212_2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="IdentityMigration\202512030854033_update0312.cs" />
+    <Compile Include="IdentityMigration\202512030854033_update0312.Designer.cs">
+      <DependentUpon>202512030854033_update0312.cs</DependentUpon>
+    </Compile>
+    <Compile Include="IdentityMigration\202512031110485_update212.cs" />
+    <Compile Include="IdentityMigration\202512031110485_update212.Designer.cs">
+      <DependentUpon>202512031110485_update212.cs</DependentUpon>
     </Compile>
     <Compile Include="IdentityMigration\Configuration.cs" />
     <Compile Include="Identity\AppDbContext.cs" />
+    <Compile Include="Identity\ApplicationOAuthProvider.cs" />
     <Compile Include="Identity\AppUser.cs" />
     <Compile Include="Identity\AppUserManager.cs" />
     <Compile Include="Identity\AppUserStore.cs" />
+    <Compile Include="Models\CategoryStyles.cs" />
+    <Compile Include="Models\Customer.cs" />
+    <Compile Include="Models\DTOs\CartRequestDTO.cs" />
+    <Compile Include="Models\DTOs\DanhMucDTO.cs" />
+    <Compile Include="Models\DTOs\DiemThuongDTO.cs" />
+    <Compile Include="Models\DTOs\LoginDTO.cs" />
+    <Compile Include="Models\DTOs\OrderDTO.cs" />
+    <Compile Include="Models\DTOs\ProfileDTO.cs" />
+    <Compile Include="Models\DTOs\QuaTangDTO.cs" />
+    <Compile Include="Models\DTOs\RegisterDTO.cs" />
+    <Compile Include="Models\DTOs\RequestDonHang.cs" />
+    <Compile Include="Models\DTOs\ThanhToanDTO.cs" />
+    <Compile Include="Models\DTOs\ThuocDTO.cs" />
+    <Compile Include="Models\UserAddress.cs" />
+    <Compile Include="Models\Employee.cs" />
+    <Compile Include="Models\Position.cs" />
+    <Compile Include="Models\Prescription.cs" />
+    <Compile Include="Models\PrescriptionDetails.cs" />
+    <Compile Include="Models\PromotionDetails.cs" />
+    <Compile Include="Models\PurchaseRequest.cs" />
+    <Compile Include="Models\PurchaseRequestDetail.cs" />
+    <Compile Include="Models\RewardHistory.cs" />
+    <Compile Include="ViewModel\AdminDashboardViewModel.cs" />
+    <Compile Include="ViewModel\CartCheckOutViewModel.cs" />
+    <Compile Include="Models\CartItem.cs" />
+    <Compile Include="ViewModel\ChangePasswordViewModel.cs" />
+    <Compile Include="Models\Coupon.cs" />
+    <Compile Include="Models\CouponManager.cs" />
+    <Compile Include="Models\Inventory.cs" />
+    <Compile Include="Models\ItemReward.cs" />
+    <Compile Include="Models\Order.cs" />
+    <Compile Include="Models\OrderDetail.cs" />
+    <Compile Include="ViewModel\InventoryDashboardViewModel.cs" />
+    <Compile Include="ViewModel\InventoryItemViewModel.cs" />
+    <Compile Include="ViewModel\ManagerDashboardViewModel.cs" />
+    <Compile Include="ViewModel\POSCheckoutViewModel.cs" />
+    <Compile Include="Models\Price.cs" />
+    <Compile Include="ViewModel\ProductSelectionViewModel.cs" />
+    <Compile Include="ViewModel\ProductViewModel.cs" />
     <Compile Include="Models\Promotion.cs" />
-    <Compile Include="Models\UserViewModel.cs" />
+    <Compile Include="ViewModel\SaleItemViewModel.cs" />
+    <Compile Include="ViewModel\SellerDashboardViewModel.cs" />
+    <Compile Include="ViewModel\UpdatePriceVM.cs" />
+    <Compile Include="ViewModel\UserViewModel.cs" />
+    <Compile Include="Models\WarehouseReceipt.cs" />
+    <Compile Include="Models\WarehouseReceiptDetail.cs" />
+    <Compile Include="ViewModel\WarehouseReceiptDetailViewModel.cs" />
+    <Compile Include="ViewModel\WarehouseReceiptViewModel.cs" />
     <Compile Include="QuanLyNhaThuocDB.cs" />
     <Compile Include="Models\Brands.cs" />
     <Compile Include="Models\Categories.cs" />
@@ -220,6 +512,66 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Views\web.config" />
+    <Content Include="Areas\Admin\Views\web.config" />
+    <Content Include="Areas\Admin\Views\Shared\AdminLayoutPage1.cshtml" />
+    <Content Include="Areas\Admin\Views\_ViewStart.cshtml" />
+    <Content Include="Areas\Admin\Views\Brands\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Categories\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Products\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Home\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Products\Create.cshtml" />
+    <Content Include="Areas\Admin\Views\Products\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\Categories\Create.cshtml" />
+    <Content Include="Areas\Admin\Views\Brands\Create.cshtml" />
+    <Content Include="Areas\Admin\Views\Brands\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\Employees\Index.cshtml" />
+    <Content Include="Areas\Warehouse_Staff\Views\web.config" />
+    <Content Include="Areas\Seller_Staff\Views\web.config" />
+    <Content Include="Areas\Seller_Staff\Views\Shared\Seller_LayoutPage1.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\Home\Index.cshtml" />
+    <Content Include="Areas\Warehouse_Staff\Views\Shared\WarehouseStaff_LayoutPage1.cshtml" />
+    <Content Include="Areas\Warehouse_Staff\Views\_ViewStart.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\_ViewStart.cshtml" />
+    <Content Include="Areas\Warehouse_Staff\Views\Home\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Promotion\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Promotion\Create.cshtml" />
+    <Content Include="Areas\Admin\Views\Promotion\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\Profile\Index.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\Cart\OrderIndex.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\Cart\OrderReject.cshtml" />
+    <Content Include="Areas\Admin\Views\Report\Index.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\Cart\BulkReject.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\Product\Index.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\Product\Details.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\Cart\Index.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\Cart\UploadPrescription.cshtml" />
+    <Content Include="Areas\Admin\Views\Account\ChangePassword.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\Account\CreateCustomer.cshtml" />
+    <Content Include="Areas\Warehouse_Staff\Views\WarehouseReceipt\Index.cshtml" />
+    <Content Include="Areas\Warehouse_Staff\Views\WarehouseReceipt\Details.cshtml" />
+    <Content Include="Areas\Warehouse_Staff\Views\WarehouseReceipt\Create.cshtml" />
+    <Content Include="Views\shared\_LayoutPage1.cshtml" />
+    <Content Include="Views\Home\Index.cshtml" />
+    <Content Include="Views\Account\Register.cshtml" />
+    <Content Include="Views\shared\_LayoutPage2.cshtml" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Profile\Index.cshtml" />
+    <Content Include="Views\Product\Details.cshtml" />
+    <Content Include="Views\Cart\Index.cshtml" />
+    <Content Include="Views\Cart\History.cshtml" />
+    <Content Include="Views\Cart\OrderDetails.cshtml" />
+    <Content Include="Views\Cart\Success.cshtml" />
+    <Content Include="Views\Profile\Edit.cshtml" />
+    <Content Include="Views\Profile\ChangePassword.cshtml" />
+    <Content Include="Views\Account\ForgotPassword.cshtml" />
+    <Content Include="Views\Cart\UploadPrescription.cshtml" />
+    <Content Include="Views\Product\Index.cshtml" />
+    <Content Include="Scripts\bootstrap.min.js.map" />
+    <Content Include="Scripts\bootstrap.js.map" />
+    <Content Include="Scripts\bootstrap.esm.min.js.map" />
+    <Content Include="Scripts\bootstrap.esm.js.map" />
+    <Content Include="Scripts\bootstrap.bundle.min.js.map" />
+    <Content Include="Scripts\bootstrap.bundle.js.map" />
     <Content Include="Content\bootstrap.rtl.min.css.map" />
     <Content Include="Content\bootstrap.rtl.css.map" />
     <Content Include="Content\bootstrap.min.css.map" />
@@ -236,42 +588,42 @@
     <Content Include="Content\bootstrap-grid.rtl.css.map" />
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
-    <Content Include="Areas\Admin\Views\web.config" />
-    <Content Include="Areas\Admin\Views\Shared\AdminLayoutPage1.cshtml" />
-    <Content Include="Areas\Admin\Views\_ViewStart.cshtml" />
-    <Content Include="Areas\Admin\Views\Brands\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\Categories\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\Products\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\Home\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\Products\Create.cshtml" />
-    <Content Include="Areas\Admin\Views\Products\Edit.cshtml" />
-    <Content Include="Areas\Admin\Views\Categories\Create.cshtml" />
-    <Content Include="Areas\Admin\Views\Brands\Create.cshtml" />
-    <Content Include="Areas\Admin\Views\Brands\Edit.cshtml" />
-    <Content Include="Areas\Admin\Views\Employees\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\Account\Create_Emloyee.cshtml" />
+    <Content Include="Areas\Admin\Views\WarehouseReceipt\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\WarehouseReceipt\Details.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\Sales\POS.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\Cart\CheckOut.cshtml" />
+    <Content Include="Areas\Admin\Views\Report\_ChartDoanhThu.cshtml" />
+    <Content Include="Areas\Admin\Views\Report\_ChartTopSanPham.cshtml" />
+    <Content Include="Areas\Admin\Views\Report\_TableSapHetHang.cshtml" />
+    <Content Include="Areas\Admin\Views\Report\_TableSapHetHan.cshtml" />
+    <Content Include="Areas\Admin\Views\Report\_ChartScriptsPartial.cshtml" />
+    <Content Include="Areas\Admin\Views\Customer\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Backup\Index.cshtml" />
     <Content Include="Areas\Manager\Views\web.config" />
-    <Content Include="Areas\Seller\Views\web.config" />
-    <Content Include="Areas\Seller\Views\Shared\Seller_LayoutPage1.cshtml" />
-    <Content Include="Areas\Seller\Views\Home\Index.cshtml" />
-    <Content Include="Areas\Manager\Views\Shared\Manager_LayoutPage1.cshtml" />
-    <Content Include="Areas\Manager\Views\_ViewStart.cshtml" />
-    <Content Include="Areas\Seller\Views\_ViewStart.cshtml" />
+    <Content Include="Areas\Manager\Views\Shared\ManagerLayoutPage1.cshtml" />
     <Content Include="Areas\Manager\Views\Home\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\Promotion\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\Promotion\Create.cshtml" />
+    <Content Include="Areas\Manager\Views\_ViewStart.cshtml" />
+    <Content Include="Areas\Admin\Views\Promotion\SelectProducts.cshtml" />
+    <Content Include="Areas\Warehouse_Staff\Views\Inventory\Index.cshtml" />
+    <Content Include="Areas\Warehouse_Staff\Views\PurchaseRequest\Create.cshtml" />
+    <Content Include="Areas\Warehouse_Staff\Views\PurchaseRequest\Index.cshtml" />
+    <Content Include="Areas\Warehouse_Staff\Views\PurchaseRequest\Details.cshtml" />
+    <Content Include="App_Browsers\qt.browser" />
+    <Content Include="Areas\Seller_Staff\Views\Sales\InvoiceTemplate.cshtml" />
+    <Content Include="Areas\Seller_Staff\Views\Sales\OrderSuccess.cshtml" />
+    <Content Include="Areas\Admin\Views\Account\Create_Employee.cshtml" />
+    <Content Include="Areas\Admin\Views\Products\UpdatePrice.cshtml" />
+    <Content Include="Areas\Admin\Views\Categories\Edit.cshtml" />
+    <Content Include="Areas\Warehouse_Staff\Views\PurchaseRequest\PurchaseOrderPDF.cshtml" />
+    <Content Include="Areas\Manager\Views\Reward\Create.cshtml" />
+    <Content Include="Areas\Manager\Views\Coupon\Create.cshtml" />
+    <Content Include="Areas\Manager\Views\Reward\Index.cshtml" />
+    <Content Include="Areas\Manager\Views\Reward\Edit.cshtml" />
+    <Content Include="Areas\Manager\Views\Customer\Index.cshtml" />
+    <Content Include="Areas\Manager\Views\Customer\CustomerOrders.cshtml" />
+    <Content Include="Areas\Manager\Views\Customer\OrderDetails.cshtml" />
     <None Include="packages.config" />
-    <Content Include="Views\shared\_LayoutPage1.cshtml" />
-    <Content Include="Scripts\bootstrap.min.js.map" />
-    <Content Include="Scripts\bootstrap.js.map" />
-    <Content Include="Scripts\bootstrap.esm.min.js.map" />
-    <Content Include="Scripts\bootstrap.esm.js.map" />
-    <Content Include="Scripts\bootstrap.bundle.min.js.map" />
-    <Content Include="Scripts\bootstrap.bundle.js.map" />
-    <Content Include="Views\Home\Index.cshtml" />
-    <Content Include="Views\Account\Register.cshtml" />
-    <Content Include="Views\shared\_LayoutPage2.cshtml" />
-    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Cart\Payment.cshtml" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -283,31 +635,54 @@
     <Folder Include="App_Data\" />
     <Folder Include="Areas\Admin\Data\" />
     <Folder Include="Areas\Manager\Data\" />
-    <Folder Include="Areas\Manager\Views\Account\" />
-    <Folder Include="Areas\Seller\Data\" />
-    <Folder Include="Areas\Seller\Views\Account\" />
+    <Folder Include="Areas\Seller_Staff\Data\" />
+    <Folder Include="Areas\Warehouse_Staff\Data\" />
+    <Folder Include="Areas\Warehouse_Staff\Views\Account\" />
+    <Folder Include="Images\Avatar\" />
+    <Folder Include="Images\Medicines\" />
+    <Folder Include="Images\Promotions\" />
+    <Folder Include="tessdata\" />
+    <Folder Include="Views\WarehouseStaff\" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="IdentityMigration\202510090030343_I.resx">
-      <DependentUpon>202510090030343_I.cs</DependentUpon>
+    <EmbeddedResource Include="IdentityMigration\202511292057090_Init.resx">
+      <DependentUpon>202511292057090_Init.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="IdentityMigration\202510090038013_A.resx">
-      <DependentUpon>202510090038013_A.cs</DependentUpon>
+    <EmbeddedResource Include="IdentityMigration\202511292101338_RenameIdentityToVietnamese.resx">
+      <DependentUpon>202511292101338_RenameIdentityToVietnamese.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="IdentityMigration\202510090123504_B.resx">
-      <DependentUpon>202510090123504_B.cs</DependentUpon>
+    <EmbeddedResource Include="IdentityMigration\202511292105172_RenameColumnsToVietnamese.resx">
+      <DependentUpon>202511292105172_RenameColumnsToVietnamese.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="IdentityMigration\202510090418197_C.resx">
-      <DependentUpon>202510090418197_C.cs</DependentUpon>
+    <EmbeddedResource Include="IdentityMigration\202511292109025_RenameColumnsToVietnamese2.resx">
+      <DependentUpon>202511292109025_RenameColumnsToVietnamese2.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="IdentityMigration\202510161223430_UpdateYourModel.resx">
-      <DependentUpon>202510161223430_UpdateYourModel.cs</DependentUpon>
+    <EmbeddedResource Include="IdentityMigration\202511292118535_RenameColumnsToVietnamese3.resx">
+      <DependentUpon>202511292118535_RenameColumnsToVietnamese3.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="IdentityMigration\202510201213390_CreateTableKhuyenMai.resx">
-      <DependentUpon>202510201213390_CreateTableKhuyenMai.cs</DependentUpon>
+    <EmbeddedResource Include="IdentityMigration\202512010009036_updaterewardhistorytable.resx">
+      <DependentUpon>202512010009036_updaterewardhistorytable.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="IdentityMigration\202510201330462_khoakm.resx">
-      <DependentUpon>202510201330462_khoakm.cs</DependentUpon>
+    <EmbeddedResource Include="IdentityMigration\202512010011383_updaterewardhistorytable2.resx">
+      <DependentUpon>202512010011383_updaterewardhistorytable2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="IdentityMigration\202512010012218_updaterewardhistorytable3.resx">
+      <DependentUpon>202512010012218_updaterewardhistorytable3.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="IdentityMigration\202512010016532_updaterewardhistorytable4.resx">
+      <DependentUpon>202512010016532_updaterewardhistorytable4.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="IdentityMigration\202512012042079_update0212.resx">
+      <DependentUpon>202512012042079_update0212.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="IdentityMigration\202512012321517_update0212_2.resx">
+      <DependentUpon>202512012321517_update0212_2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="IdentityMigration\202512030854033_update0312.resx">
+      <DependentUpon>202512030854033_update0312.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="IdentityMigration\202512031110485_update212.resx">
+      <DependentUpon>202512031110485_update212.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <PropertyGroup>
@@ -341,9 +716,11 @@
     </PropertyGroup>
     <Error Condition="!Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.1\build\EntityFramework.props'))" />
     <Error Condition="!Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.1\build\EntityFramework.targets'))" />
+    <Error Condition="!Exists('..\packages\Tesseract.5.2.0\build\Tesseract.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Tesseract.5.2.0\build\Tesseract.targets'))" />
     <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets'))" />
   </Target>
   <Import Project="..\packages\EntityFramework.6.5.1\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.targets')" />
+  <Import Project="..\packages\Tesseract.5.2.0\build\Tesseract.targets" Condition="Exists('..\packages\Tesseract.5.2.0\build\Tesseract.targets')" />
   <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets')" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

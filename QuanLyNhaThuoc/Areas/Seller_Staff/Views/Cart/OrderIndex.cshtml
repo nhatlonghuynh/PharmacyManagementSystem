@@ -1,0 +1,144 @@
+﻿@model List<QuanLyNhaThuoc.Models.Order>
+
+@{
+    ViewBag.Title = "Danh sách đơn hàng online";
+    Layout = "~/Areas/Seller_Staff/Views/Shared/Seller_LayoutPage1.cshtml";
+}
+
+<h2 class="mb-4">@ViewBag.Title</h2>
+
+<form action="@Url.Action("BulkAction", "Cart", new { area = "Seller_Staff" })" method="post" id="bulkForm">
+    <div class="mb-3 d-flex justify-content-between">
+        <div>
+            <button type="submit" name="actionType" value="confirm" class="btn btn-success me-2">
+                <i class="fas fa-check"></i> Duyệt các đơn đã chọn
+            </button>
+
+            <button type="button" id="btnBulkReject" class="btn btn-danger">
+                <i class="fas fa-times"></i> Từ chối các đơn đã chọn
+            </button>
+        </div>
+        <div>
+            <label>
+                <input type="checkbox" id="selectAll" /> <strong>Chọn tất cả</strong>
+            </label>
+        </div>
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th></th>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Ngày đặt</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Ảnh chuyển khoản</th>
+                <th>Trạng thái thanh toán</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model)
+            {
+                <tr>
+                    <td class="text-center">
+                        <input type="checkbox" name="selectedOrders" value="@order.MaHD" class="order-checkbox" />
+                    </td>
+                    <td>@order.MaHD</td>
+                    <td>@(order.Customer.HoTen)</td>
+                    <td>@order.NgayDat.ToString("dd/MM/yyyy")</td>
+                    <td>@order.TongTien.ToString("N0") đ</td>
+                    <td>@order.TrangThai</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(order.AnhChuyenKhoang))
+                        {
+                            <img src="~/Images/Bill/@order.AnhChuyenKhoang"
+                                 alt="Ảnh chuyển khoản"
+                                 class="img-thumbnail"
+                                 style="width: 100px; height: auto; cursor: pointer;"
+                                 data-bs-toggle="modal"
+                                 data-bs-target="#imageModal"
+                                 data-img-url="@Url.Content("~/Images/Bill/" + order.AnhChuyenKhoang)" />
+                        }
+                        else
+                        {
+                            <span>Không có ảnh</span>
+                        }
+                    </td>
+                    <td>@order.TrangThaiThanhToan</td>
+                    <td class="text-center">
+                        <div class="d-flex align-items-center justify-content-center gap-2">
+                            <a href="@Url.Action("OrderApproval", "Cart", new { id = order.MaHD, area = "Seller_Staff" })"
+                               class="btn btn-sm btn-success"
+                               onclick="return confirm('Xác nhận duyệt thanh toán đơn hàng này?')">
+                                Duyệt
+                            </a>
+                            <a href="@Url.Action("OrderReject", "Cart", new { id = order.MaHD, area = "Seller_Staff" })"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Xác nhận từ chối thanh toán đơn hàng này?')">
+                                Từ chối
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</form>
+
+<!-- Modal hiển thị ảnh lớn -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" class="img-fluid rounded shadow" alt="Ảnh hóa đơn">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Modal hiển thị ảnh
+    const imageModal = document.getElementById('imageModal');
+    imageModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const imageUrl = button.getAttribute('data-img-url');
+        const modalImage = imageModal.querySelector('#modalImage');
+        modalImage.src = imageUrl;
+    });
+
+    // Chọn tất cả
+    const selectAll = document.getElementById('selectAll');
+    const checkboxes = document.querySelectorAll('.order-checkbox');
+    selectAll.addEventListener('change', function () {
+        checkboxes.forEach(cb => cb.checked = selectAll.checked);
+    });
+
+    // Kiểm tra chọn trước khi submit duyệt
+    document.getElementById('bulkForm').addEventListener('submit', function (e) {
+        const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+        if (!anyChecked) {
+            alert('Vui lòng chọn ít nhất một đơn hàng trước khi thao tác!');
+            e.preventDefault();
+        }
+    });
+
+    // --- Nút từ chối hàng loạt ---
+    document.getElementById("btnBulkReject").addEventListener("click", function () {
+        const selectedIds = Array.from(document.querySelectorAll(".order-checkbox:checked"))
+            .map(cb => cb.value);
+
+        if (selectedIds.length === 0) {
+            alert("Vui lòng chọn ít nhất một đơn hàng để từ chối!");
+            return;
+        }
+
+        // Tạo query string để gửi danh sách ID
+        const query = selectedIds.map(id => "ids=" + id).join("&");
+        window.location.href = "@Url.Action("BulkReject", "Cart", new { area = "Seller" })" + "?" + query;
+    });
+});
+</script>

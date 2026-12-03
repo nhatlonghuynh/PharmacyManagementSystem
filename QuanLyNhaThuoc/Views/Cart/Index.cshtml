@@ -1,0 +1,160 @@
+﻿
+@{
+    ViewBag.Title = "Giỏ hàng";
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+}
+
+@model List<QuanLyNhaThuoc.Models.CartItem>
+
+<style>
+    .cart-detail-container {
+        max-width: 900px; /* Giới hạn chiều rộng cho đẹp */
+        margin: 30px auto;
+    }
+
+    .cart-item-row {
+        transition: background-color 0.2s;
+        /* Dùng d-flex và col-lg-* để tạo lưới */
+    }
+
+        .cart-item-row:hover {
+            background-color: #fcfcfc;
+        }
+
+    .cart-item-img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 8px; /* Bo góc ảnh */
+        border: 1px solid #eee;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    .empty-cart-container {
+        background-color: #f8f9fa;
+        border-radius: 15px;
+        border: 1px dashed #ced4da;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+        .empty-cart-container .btn-lg {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+            .empty-cart-container .btn-lg:hover {
+                transform: translateY(-2px);
+            }
+</style>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Warning"] != null)
+{
+    <div class="alert alert-warning">@TempData["Warning"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+<h2 class="text-center">@ViewBag.Title</h2>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-cart-container text-center py-5 my-5">
+
+        <i class="fas fa-shopping-basket fa-5x mb-4" style="color: #6c757d;"></i>
+
+
+        <h3 class="mb-3" style="color: #343a40;">Giỏ hàng của bạn đang **trống**!</h3>
+
+        <p class="text-muted mb-4">
+            Có vẻ bạn chưa thêm sản phẩm nào. Hãy cùng khám phá và tìm kiếm loại thuốc cần thiết nhé.
+        </p>
+
+        <a class="btn btn-success btn-lg" href="~/Product">
+            <i class="fas fa-arrow-left mr-2"></i> Quay lại cửa hàng
+        </a>
+    </div>
+}
+else
+{
+    <div class="card shadow-lg p-3 my-5 cart-detail-container">
+        <div class="card-header bg-white border-0">
+            <h3 class="fw-bold text-success">
+                <i class="fas fa-shopping-cart me-2"></i> Giỏ hàng của bạn
+            </h3>
+        </div>
+
+        <div class="card-body p-0">
+
+            @foreach (var item in Model)
+            {
+                <div class="cart-item-row p-3 mb-3 border-bottom d-flex align-items-center">
+
+                    <div class="product-info d-flex align-items-center col-lg-5 col-md-12">
+                        <img src="@Url.Content("~/Images/" + item.Anh)" alt="@item.TenSP" class="cart-item-img me-3" />
+                        <a href="#" class="text-decoration-none text-dark fw-bold">
+                            @item.TenSP
+                        </a>
+                    </div>
+
+                    <div class="col-lg-2 text-center d-none d-lg-block">
+                        <span class="text-muted small">Giá:</span>
+                        <p class="mb-0 fw-semibold">@item.Gia.ToString("N0") đ</p>
+                    </div>
+
+                    <div class="col-lg-3 col-6 text-center">
+                        <form method="post" action="@Url.Action("UpdateCartItem", "Cart")" class="d-flex align-items-center justify-content-center">
+                            <input type="hidden" name="maSP" value="@item.MaSP" />
+                            <input type="number" name="soLuong" value="@item.SoLuong" min="1" class="form-control form-control-sm text-center me-2" style="width: 70px;" onchange="this.form.submit()" />
+                        </form>
+                    </div>
+
+                    <div class="col-lg-2 col-6 text-end">
+                        <p class="mb-1 fw-bold text-danger">@item.ThanhTien.ToString("N0") đ</p>
+                        <a href="@Url.Action("RemoveFromCart", "Cart", new { maSP = item.MaSP})"
+                           class="btn btn-outline-danger btn-sm p-1" title="Xóa khỏi giỏ hàng">
+                            <i class="fas fa-trash-alt small"></i> Xóa
+                        </a>
+                    </div>
+                </div>
+            }
+            <div class="p-4 bg-light rounded mt-3">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold text-uppercase text-muted mb-0">Tổng cộng:</h5>
+                    <h4 class="fw-bold text-danger mb-0">@ViewBag.TongTien.ToString("N0") đ</h4>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <a href="@Url.Action("DeleteAllCart", "Cart")" class="btn btn-outline-danger me-2">
+                            <i class="fas fa-trash"></i> Xóa tất cả
+                        </a>
+                        <a href="@Url.Action("Index", "Product")" class="btn btn-outline-secondary">
+                            <i class="fas fa-undo"></i> Tiếp tục mua
+                        </a>
+                    </div>
+
+                    <a href="@Url.Action("CheckOutConfirm", "Cart")" class="btn btn-success btn-lg">
+                        <i class="fas fa-credit-card me-2"></i> Đặt hàng
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+
+
+
+
+
+

@@ -1,0 +1,74 @@
+﻿@model IEnumerable<QuanLyNhaThuoc.Models.WarehouseReceipt>
+@{ ViewBag.Title = "Quản lý nhập hàng"; Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml"; }
+
+<h2>Danh sách phiếu nhập hàng</h2>
+@*<p>
+    <a href="@Url.Action("Create")" class="btn btn-success">Tạo phiếu nhập mới</a>
+</p>*@
+
+@if (TempData["Success"] != null)
+{<div class="alert alert-success">@TempData["Success"]</div>}
+@if (TempData["Error"] != null)
+{<div class="alert alert-danger">@TempData["Error"]</div>}
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Mã PN</th>
+            <th>Ngày nhập</th>
+            <th>Người lập</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.MaPhieuNhap</td>
+                <td>@item.NgayNhapHang.ToString("dd/MM/yyyy")</td>
+                <td>@item.NguoiLap</td>
+                <td>
+                    @if (item.TrangThai == "Chờ duyệt")
+                    {<span class="badge bg-warning text-dark">Chờ duyệt</span> }
+                    else if (item.TrangThai == "Đã duyệt")
+                    { <span class="badge bg-success">Đã duyệt</span> }
+                    else
+                    { <span class="badge bg-danger">Đã từ chối</span>}
+                </td>
+                <td>
+                    <a href="@Url.Action("Details", new { id=item.MaPhieuNhap })" class="btn btn-info btn-sm">Chi tiết</a>
+
+                    @if (item.TrangThai == "Chờ duyệt")
+                    {
+                        using (Html.BeginForm("Approve", "WarehouseReceipt", new { id = item.MaPhieuNhap, area = "Admin" }, FormMethod.Post, new { style = "display:inline;" }))
+                        {
+                            <button type="submit" class="btn btn-primary btn-sm" onclick="return confirm('Bạn có chắc muốn duyệt phiếu này? Kho sẽ được cập nhật.')">Duyệt</button>
+                        }
+
+                        <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal-@item.MaPhieuNhap">
+                            Từ chối
+                        </button>
+
+                        <div class="modal fade" id="rejectModal-@item.MaPhieuNhap" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    @using (Html.BeginForm("Reject", "WarehouseReceipt", new { id = item.MaPhieuNhap, area = "Admin" }, FormMethod.Post)) {
+                                    <div class="modal-header"><h5 class="modal-title">Lý do từ chối</h5></div>
+                                    <div class="modal-body">
+                                        <textarea name="lyDo" class="form-control" required placeholder="Nhập lý do từ chối..."></textarea>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                                        <button type="submit" class="btn btn-danger">Xác nhận từ chối</button>
+                                    </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

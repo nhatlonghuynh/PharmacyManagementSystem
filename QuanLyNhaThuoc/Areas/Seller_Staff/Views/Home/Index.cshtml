@@ -1,0 +1,125 @@
+﻿
+
+@model QuanLyNhaThuoc.ViewModel.SellerDashboardViewModel
+@{
+    ViewBag.Title = "Tổng quan bán hàng";
+    Layout = "~/Areas/Seller_Staff/Views/Shared/Seller_LayoutPage1.cshtml";
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <a href="~/Seller_Staff/Product/Index" class="card bg-primary text-white text-decoration-none shadow-sm mb-4 border-0">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-cart-check-fill display-3 mb-2"></i>
+                <h3 class="fw-bold">BÁN HÀNG</h3>
+                <p class="mb-0 opacity-75 small">Tạo đơn mới</p>
+            </div>
+        </a>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold py-3">
+                <i class="bi bi-speedometer2 me-2"></i>Thành tích hôm nay
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 border-end">
+                        <small class="text-muted">Doanh số</small>
+                        <h5 class="fw-bold text-success mb-0">@Model.DoanhSoCaNhan.ToString("#,##0")</h5>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Đơn hàng</small>
+                        <h5 class="fw-bold text-dark mb-0">@Model.SoDonDaBan</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-warning bg-opacity-25 border-0 d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-dark"><i class="bi bi-megaphone-fill me-2"></i>Cần đẩy hàng (Cận date)</span>
+                <span class="badge bg-white text-dark border">Ưu tiên tư vấn</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle small">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Tên thuốc</th>
+                            <th>Lô</th>
+                            <th class="text-center">Tồn</th>
+                            <th class="text-end pe-3">Hạn còn</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.ThuocCanUuTien != null && Model.ThuocCanUuTien.Any())
+                        {
+                            foreach (var item in Model.ThuocCanUuTien)
+                            {
+                                <tr>
+                                    <td class="ps-3 fw-bold text-primary">@item.TenThuoc</td>
+                                    <td>@item.SoLo</td>
+                                    <td class="text-center">@item.TonKho</td>
+                                    <td class="text-end pe-3">
+                                        @if (item.SoNgayConLai < 30)
+                                        {
+                                            <span class="badge bg-danger">@item.SoNgayConLai ngày</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">@item.SoNgayConLai ngày</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">
+                                    <i class="bi bi-check2-circle mb-1 fs-4 d-block"></i>
+                                    Không có thuốc nào cận date
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white small text-muted fst-italic border-0">
+                * Gợi ý: Hãy tư vấn khách mua các thuốc trong danh sách này trước để giảm tồn kho.
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold py-3 border-bottom-0">
+                <i class="bi bi-clock-history me-2"></i>Vừa bán
+            </div>
+            <div class="list-group list-group-flush">
+                @if (Model.LichSuBanHang != null && Model.LichSuBanHang.Any())
+                {
+                    foreach (var order in Model.LichSuBanHang)
+                    {
+                        <div class="list-group-item px-3 py-3 border-bottom">
+                            <div class="d-flex w-100 justify-content-between mb-1">
+                                <span class="fw-bold">@order.MaDon</span>
+                                <small class="text-muted">@order.GioBan</small>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="small text-muted text-truncate" style="max-width: 80px;">@order.TenNhanVien</span> <span class="fw-bold text-success small">@order.TongTien.ToString("#,##0")</span>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted small">
+                        Bạn chưa bán đơn nào hôm nay.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

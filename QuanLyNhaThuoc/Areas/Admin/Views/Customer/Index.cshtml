@@ -1,0 +1,77 @@
+﻿@model List<QuanLyNhaThuoc.Models.UserViewModel>
+@{
+    ViewBag.Title = "Quản lý Khách hàng";
+    Layout = "~/Areas/Admin/Views/Shared/AdminLayoutPage1.cshtml"; // Đảm bảo đường dẫn Layout đúng
+}
+
+<div class="container-fluid">
+    <h2 class="mt-4">Quản lý Khách hàng</h2>
+    <hr />
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Tên đăng nhập</th>
+                <th>Tên Khách hàng</th>
+                <th>Email</th>
+                <th>SĐT</th>
+                <th>Trạng thái</th>
+                <th class="text-center" style="width: 150px;">Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>
+                        @if (string.IsNullOrEmpty(user.UserName) || user.UserName == "Chưa có tài khoản")
+                        {
+                            <span class="text-muted">@user.UserName</span>
+                        }
+                        else
+                        {
+                            <strong>@user.UserName</strong>
+                        }
+                    </td>
+                    <td>@user.Name</td>
+                    <td>@user.Email</td>
+                    <td>@user.PhoneNumber</td>
+                    <td class="text-center">
+                        @if (string.IsNullOrEmpty(user.Id))
+                        {
+                            <span class="badge bg-secondary">Chưa có TK Online</span>
+                        }
+                        else
+                        {
+                            <span class="badge @(user.IsLocked ? "bg-danger" : "bg-success")">
+                                @(user.IsLocked ? "Đã KHÓA" : "Hoạt động")
+                            </span>
+                        }
+                    </td>
+                    <td class="text-center">
+                        @* Chỉ hiện nút nếu khách hàng đã có tài khoản (Id không null) *@
+                        @if (!string.IsNullOrEmpty(user.Id))
+                        {
+                            if (user.IsLocked)
+                            {
+                                <a href="@Url.Action("UnlockAccount", new { id = user.Id })"
+                                   class="btn btn-success btn-sm"
+                                   onclick="return confirm('Bạn có chắc muốn mở khóa tài khoản này?');">
+                                    Mở khóa
+                                </a>
+                            }
+                            else
+                            {
+                                <a href="@Url.Action("LockAccount", new { id = user.Id })"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Bạn có chắc muốn KHÓA tài khoản này vĩnh viễn?');">
+                                    Khóa
+                                </a>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

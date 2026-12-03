@@ -1,0 +1,91 @@
+﻿@model QuanLyNhaThuoc.ViewModel.RegisterVM
+@{
+    ViewBag.Title = "Tạo Khách Hàng";
+    Layout = "~/Areas/Seller/Views/Shared/Seller_LayoutPage1.cshtml";
+}
+
+<h2 class="text-center">@ViewBag.Title</h2>
+
+@using (Html.BeginForm("Create_Customer", "Account", new { area = "Seller" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    <div class="row">
+        <div class="col-md-6">
+            @Html.Label("Tên đăng nhập")
+            @Html.TextBoxFor(temp => temp.Username, new { placeholder = "Tên đăng nhập", @class = "form-control" })
+            @*@Html.ValidationMessageFor(temp => temp.Username, "", new { @class = "text-danger small" })*@
+        </div>
+        <div class="col-md-6">
+            @Html.Label("Mật khẩu")
+            @Html.PasswordFor(temp => temp.Password, new
+            {
+                placeholder = "Mật khẩu",
+                @class = "form-control",
+                minlength = "6",
+                required = "required",
+                oninvalid = "this.setCustomValidity('Mật khẩu phải có ít nhất 6 ký tự')",
+                oninput = "this.setCustomValidity('')"
+            })
+        </div>
+        <div class="col-md-6">
+            @Html.Label("Địa chỉ Email")
+            @Html.TextBoxFor(temp => temp.Email, new { placeholder = "Email", @class = "form-control" })
+            @*@Html.ValidationMessageFor(temp => temp.Email, "", new { @class = "text-danger small" })*@
+        </div>
+        <div class="col-md-6">
+            @Html.Label("Xác nhận mật khẩu")
+            @Html.PasswordFor(temp => temp.ConfirmPassword, new { placeholder = "Xác nhận mật khẩu", @class = "form-control" })
+            @*@Html.ValidationMessageFor(temp => temp.ConfirmPassword, "", new { @class = "text-danger small" })*@
+        </div>
+        <div class="col-md-6">
+            @Html.Label("Họ và tên")
+            @Html.TextBoxFor(temp => temp.Name_Customer, new { placeholder = "Họ và tên", @class = "form-control" })
+            @*@Html.ValidationMessageFor(temp => temp.Name_Customer, "", new { @class = "text-danger small" })*@
+        </div>
+        <div class="col-md-6">
+            @Html.Label("Số điện thoại")
+            @Html.TextBoxFor(temp => temp.PhoneNumber, new { placeholder = "Số điện thoại", @class = "form-control" })
+            @*@Html.ValidationMessageFor(temp => temp.PhoneNumber, "", new { @class = "text-danger small" })*@
+        </div>
+        <div class="col-md-6">
+            @Html.Label("Ngày - tháng - năm sinh")
+            @Html.TextBoxFor(temp => temp.DateOfBirth, new { placeholder = "Ngày - Tháng - Năm sinh", @class = "form-control", type = "date" })
+            @*@Html.ValidationMessageFor(temp => temp.DateOfBirth, "", new { @class = "text-danger small" })*@
+        </div>
+        <div class="col-md-6">
+            @Html.Label("Địa chỉ")
+            @Html.TextBoxFor(temp => temp.Address, new { placeholder = "Địa chỉ", @class = "form-control" })
+            @*@Html.ValidationMessageFor(temp => temp.Address, "", new { @class = "text-danger small" })*@
+        </div>
+        <div>
+            @Html.Label("Tỉnh / Thành phố")
+            <select id="City" name="City" class="form-control">
+                <option>Chọn Tỉnh / Thành Phố</option>
+            </select>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                @Html.ValidationSummary("", new { @class = "text-danger small" })
+            </div>
+        </div>
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary rounded-3 fw-semibold py-2">
+                <i class="bi bi-person-plus-fill me-1"></i> Thêm khách hàng
+            </button>
+        </div>
+    </div>
+
+    <script>
+        fetch("https://provinces.open-api.vn/api/?depth=1")
+            .then(res => res.json())
+            .then(data => {
+                const select = document.getElementById("City");
+                data.forEach(p => {
+                    const opt = document.createElement("option");
+                    opt.value = p.name;
+                    opt.textContent = p.name;
+                    select.appendChild(opt);
+                });
+            });
+    </script>
+}
+

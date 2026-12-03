@@ -1,0 +1,48 @@
+﻿@model QuanLyNhaThuoc.Models.Coupon
+
+@{
+    ViewBag.Title = "Tạo Phiếu Giảm Giá";
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-info text-white text-center">
+                    <h5 class="mb-0 fw-bold">TẠO MÃ GIẢM GIÁ (COUPON)</h5>
+                </div>
+                <div class="card-body p-4">
+                    @using (Html.BeginForm())
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.TenPhieu, new { @class = "form-label fw-bold" })
+                            @Html.TextBoxFor(m => m.TenPhieu, new { @class = "form-control", placeholder = "VD: Voucher 50K" })
+                            @Html.ValidationMessageFor(m => m.TenPhieu, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.GiaTriGiam, new { @class = "form-label fw-bold" })
+                            <div class="input-group">
+                                @Html.TextBoxFor(m => m.GiaTriGiam, new { @class = "form-control", type = "number", min = "0", step = "1000" })
+                                <span class="input-group-text">VNĐ</span>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.GiaTriGiam, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.MoTa, new { @class = "form-label fw-bold" })
+                            @Html.TextAreaFor(m => m.MoTa, new { @class = "form-control", rows = 3 })
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-info text-white fw-bold px-4">Lưu Phiếu</button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

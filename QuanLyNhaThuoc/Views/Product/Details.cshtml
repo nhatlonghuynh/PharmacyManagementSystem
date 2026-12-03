@@ -1,0 +1,310 @@
+﻿@model QuanLyNhaThuoc.Models.Products
+
+@{
+    ViewBag.Title = Model.tenSP;
+    Layout = "~/Views/shared/_LayoutPage1.cshtml";
+
+    // Lấy dữ liệu từ ViewBag
+    decimal giaSauKM = ViewBag.GiaSauKM != null ? (decimal)ViewBag.GiaSauKM : 0;
+    decimal donGiaCoSo = ViewBag.DonGiaCoSo != null ? (decimal)ViewBag.DonGiaCoSo : 0;
+
+    // Nhận giá trị % giảm và tiền giảm (nếu có)
+    decimal phanTramGiam = ViewBag.TongGiamPhanTram != null ? (decimal)ViewBag.TongGiamPhanTram : 0;
+
+    DateTime? hanSDGanNhat = ViewBag.HanSDGanNhat as DateTime?;
+
+    int soLuongTonKhaDung = ViewBag.SoLuongTon != null ? (int)ViewBag.SoLuongTon : 0;
+}
+
+<style>
+    .breadcrumb-item a {
+        text-decoration: none;
+        color: #6c757d;
+    }
+
+    .breadcrumb-item.active {
+        color: #007bff;
+        font-weight: 600;
+    }
+
+    .detail-img-box {
+        border: 1px solid #eee;
+        border-radius: 15px;
+        padding: 20px;
+        background: #fff;
+        text-align: center;
+    }
+
+        .detail-img-box img {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+        }
+
+    .product-title {
+        color: #333;
+        font-weight: 800;
+        font-size: 1.8rem;
+    }
+
+    .price-box {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+
+    .final-price {
+        color: #dc3545;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .base-price {
+        color: #6c757d;
+        text-decoration: line-through;
+        font-size: 1.1rem;
+        margin-right: 10px;
+    }
+
+    .discount-tag {
+        background-color: #ffeaa7;
+        color: #d63031;
+        padding: 3px 8px;
+        border-radius: 5px;
+        font-weight: bold;
+        font-size: 0.9rem;
+        border: 1px solid #fdcb6e;
+    }
+
+    .info-table td {
+        padding: 8px 0;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #555;
+        width: 140px;
+    }
+
+    .quantity-control button {
+        width: 40px;
+    }
+
+    .quantity-control input {
+        width: 60px;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .btn-buy-now {
+        background: linear-gradient(135deg, #00b894, #00cec9);
+        border: none;
+        padding: 12px;
+        font-size: 1.1rem;
+        transition: transform 0.2s;
+    }
+
+        .btn-buy-now:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,184,148,0.4);
+        }
+
+    .content-section {
+        background: #fff;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-top: 30px;
+    }
+
+    .content-title {
+        border-left: 4px solid #007bff;
+        padding-left: 10px;
+        font-weight: 700;
+        color: #2d3436;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        font-size: 1.1rem;
+    }
+</style>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Warning"] != null)
+{
+    <div class="alert alert-warning">@TempData["Warning"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Product")">Cửa hàng</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.tenSP</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-5 mb-4">
+            <div class="detail-img-box position-relative">
+                <img src="@Url.Content("~/Images/" + (string.IsNullOrEmpty(Model.anh) ? "no-image.png" : Model.anh))"
+                     alt="@Model.tenSP" class="img-fluid">
+
+                @if (phanTramGiam > 0)
+                {
+                    <div class="position-absolute top-0 end-0 m-3 badge bg-danger fs-6 shadow">
+                        Giảm @phanTramGiam.ToString("0")%
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <h1 class="product-title">@Model.tenSP</h1>
+            <div class="mb-2">
+                <span class="badge bg-info text-dark">@(Model.Category?.tenLoai ?? "Chưa phân loại")</span>
+                <span class="text-muted ms-2">Mã SP: #@Model.maSP</span>
+            </div>
+
+            <div class="price-box">
+                @if (phanTramGiam > 0)
+                {
+                    <div>
+                        <span class="base-price">@donGiaCoSo.ToString("N0")₫</span>
+                        <span class="discount-tag">Tiết kiệm @((donGiaCoSo - giaSauKM).ToString("N0"))₫</span>
+                    </div>
+                    <div class="final-price">@giaSauKM.ToString("N0")₫ <span style="font-size:1rem; color:#666; font-weight:400">/ @Model.donVi</span></div>
+                }
+                else
+                {
+                    <div class="final-price text-success">@donGiaCoSo.ToString("N0")₫ <span style="font-size:1rem; color:#666; font-weight:400">/ @Model.donVi</span></div>
+                }
+            </div>
+
+            <table class="info-table w-100 mb-3">
+                <tr>
+                    <td class="info-label">Nhà sản xuất:</td>
+                    <td>@(Model.Brand?.tenNCC ?? "Đang cập nhật")</td>
+                </tr>
+
+                <tr>
+                    <td class="info-label">Tình trạng:</td>
+                    <td>
+                        @if (Model.TrangThai != "Đang bán")
+                        {
+                            <span class="text-danger fw-bold">
+                                <i class="fas fa-times-circle"></i> Ngừng kinh doanh
+                            </span>
+                        }
+                        else if (soLuongTonKhaDung <= 0)
+                        {
+                            // Trường hợp này bao gồm cả việc: Kho = 0 HOẶC Kho > 0 nhưng toàn bộ đã hết hạn
+                            <span class="text-warning fw-bold">
+                                <i class="fas fa-box-open"></i> Hết hàng
+                            </span>
+
+                        }
+                        else
+                        {
+                            <span class="text-success fw-bold">
+                                <i class="fas fa-check-circle"></i> Còn hàng
+                                <span class="badge bg-primary ms-2">Sẵn có: @soLuongTonKhaDung</span>
+                            </span>
+                        }
+                    </td>
+                </tr>
+                <tr>
+                    <td class="info-label">Hạn sử dụng:</td>
+                    <td>
+                        @if (hanSDGanNhat.HasValue)
+                        {
+                            <span class="text-primary fw-bold">@hanSDGanNhat.Value.ToString("dd/MM/yyyy")</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted fst-italic">Liên hệ để biết thêm</span>
+                        }
+                    </td>
+                </tr>
+            </table>
+
+
+            @if (Model.TrangThai == "Đang bán" && soLuongTonKhaDung > 0)
+            {
+                <div class="d-flex align-items-center mt-4 pb-3 border-bottom">
+                    <label class="me-3 fw-bold">Số lượng:</label>
+                    <div class="input-group quantity-control me-3" style="width: 130px;">
+                        <button class="btn btn-outline-secondary" type="button" id="decreaseBtn"><i class="fas fa-minus"></i></button>
+                        <input type="number" id="quantity" class="form-control text-center" value="1" min="1" max="@soLuongTonKhaDung">
+                        <button class="btn btn-outline-secondary" type="button" id="increaseBtn"><i class="fas fa-plus"></i></button>
+                    </div>
+
+                    <a href="@Url.Action("AddToCart", "Cart", new { maSP = Model.maSP })"
+                       id="addToCartLink"
+                       class="btn btn-success text-white flex-grow-1 fw-bold shadow-sm">
+                        <i class="fas fa-cart-plus me-2"></i> THÊM VÀO GIỎ HÀNG
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="mt-4 pb-3 border-bottom text-center">
+                    <button class="btn btn-secondary w-100 fw-bold py-3" disabled>
+                        TẠM HẾT HÀNG
+                    </button>
+                </div>
+            }
+
+            <a href="@Url.Action("Index", "Product")" class="btn btn-link text-decoration-none mt-2 ps-0">
+                <i class="fas fa-arrow-left"></i> Tiếp tục mua sắm
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="content-section">
+                <h4 class="content-title">Công dụng</h4>
+                <div class="content-body">@Html.Raw(Model.congDung)</div>
+            </div>
+
+            <div class="content-section">
+                <h4 class="content-title">Thành phần</h4>
+                <div class="content-body">@Html.Raw(Model.thanhPhan)</div>
+            </div>
+
+            <div class="content-section">
+                <h4 class="content-title">Hướng dẫn sử dụng</h4>
+                <div class="content-body">@Html.Raw(Model.CachSD)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const quantityInput = document.getElementById("quantity");
+    const addToCartLink = document.getElementById("addToCartLink");
+
+    document.getElementById("increaseBtn").addEventListener("click", () => {
+        quantityInput.value = parseInt(quantityInput.value) + 1;
+    });
+
+    document.getElementById("decreaseBtn").addEventListener("click", () => {
+        if (parseInt(quantityInput.value) > 1)
+            quantityInput.value = parseInt(quantityInput.value) - 1;
+    });
+
+    addToCartLink.addEventListener("click", function (e) {
+        e.preventDefault();
+        const soluong = quantityInput.value;
+        const baseUrl = this.getAttribute("href");
+        const urlWithQty = baseUrl.includes("?")
+            ? `${baseUrl}&soluong=${soluong}`
+            : `${baseUrl}?soluong=${soluong}`;
+        window.location.href = urlWithQty;
+    });
+</script>

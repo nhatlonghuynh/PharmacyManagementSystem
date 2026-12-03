@@ -1,0 +1,27 @@
+﻿<div class="card shadow mb-4">
+    <div class="card-header bg-warning text-dark fw-bold">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> Thuốc sắp hết hàng (<= 20)
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Tên thuốc</th>
+                    <th class="text-center">Tồn kho</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ViewBag.SapHetHang != null)
+                {
+                    foreach (var item in ViewBag.SapHetHang)
+                    {
+                        <tr>
+                            <td>@item.GetType().GetProperty("TenSP").GetValue(item, null)</td>
+                            <td class="text-center fw-bold text-danger">@item.GetType().GetProperty("TonKho").GetValue(item, null)</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,56 @@
+﻿@model List<QuanLyNhaThuoc.Models.UserViewModel>
+@{
+    ViewBag.Title = "Quản lý Khách hàng";
+}
+
+<div class="container-fluid">
+    <h2 class="mt-4">Quản lý Khách hàng</h2>
+    <hr />
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Tên đăng nhập</th>
+                <th>Tên Khách hàng</th>
+                <th>Email</th>
+                <th>Trạng thái</th>
+                <th class="text-center">Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.UserName</td>
+                    <td>@user.Name</td>
+                    <td>@user.Email</td>
+                    <td>
+                        <span class="badge @(user.IsLocked ? "bg-danger" : "bg-success")">
+                            @(user.IsLocked ? "Đã KHÓA" : "Hoạt động")
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        @if (user.IsLocked)
+                        {
+                            @* NÚT MỞ KHÓA *@
+                            <a href="@Url.Action("UnlockAccount", "Customer", new { area = "Admin", id = user.Id })"
+                               class="btn btn-sm btn-primary"
+                               onclick="return confirm('Bạn muốn MỞ KHÓA tài khoản này?');">
+                                <i class="fa fa-unlock"></i> Mở Khóa
+                            </a>
+                        }
+                        else
+                        {
+                            @* NÚT KHÓA *@
+                            <a href="@Url.Action("LockAccount", "Customer", new { area = "Admin", id = user.Id })"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Bạn muốn KHÓA tài khoản này?');">
+                                <i class="fa fa-lock"></i> Khóa
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

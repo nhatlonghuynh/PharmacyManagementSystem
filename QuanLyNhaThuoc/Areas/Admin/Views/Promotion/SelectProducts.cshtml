@@ -1,0 +1,120 @@
+﻿@model List<QuanLyNhaThuoc.Models.Products>
+@{
+    ViewBag.Title = "Chọn sản phẩm khuyến mãi";
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml"; // Layout quản lý của bạn
+
+    var promotion = ViewBag.Promotion as QuanLyNhaThuoc.Models.Promotion;
+    var appliedIds = ViewBag.AppliedProductIds as List<int>;
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">
+                Áp dụng sản phẩm cho: <strong>@promotion.TenKM</strong>
+            </h4>
+            <small>Giảm: @promotion.PhanTramKM% - Tối đa: @string.Format("{0:N0}", promotion.TienGiam) VND</small>
+        </div>
+
+        <div class="card-body">
+            @using (Html.BeginForm("UpdatePromotionProducts", "Promotion", FormMethod.Post))
+            {
+                <input type="hidden" name="maKM" value="@promotion.MaKM" />
+
+                <div class="mb-3">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Tìm kiếm tên sản phẩm..." onkeyup="filterTable()">
+                </div>
+
+                <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                    <table class="table table-bordered table-hover" id="productTable">
+                        <thead class="table-light sticky-top" style="top: 0">
+                            <tr>
+                                <th class="text-center" style="width: 50px;">
+                                    <input type="checkbox" id="selectAll" onclick="toggleAll(this)">
+                                </th>
+                                <th style="width: 80px;">Ảnh</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Danh mục</th>
+                                <th>Giá bán hiện tại</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var item in Model)
+                                {
+                                    /* Kiểm tra xem sp này đã được chọn trước đó chưa */
+                                    bool isChecked = appliedIds != null && appliedIds.Contains(item.maSP);
+
+                                    <tr>
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" name="selectedProducts" value="@item.maSP" class="product-checkbox form-check-input" @(isChecked ? "checked" : "")>
+                                        </td>
+                                        <td class="align-middle">
+                                            <img src="@Url.Content("~/Images/" + (string.IsNullOrEmpty(item.anh) ? "no-image.png" : item.anh))"
+                                                 style="width: 50px; height: 50px; object-fit: cover;">
+                                        </td>
+                                        <td class="align-middle fw-bold">@item.tenSP</td>
+                                        <td class="align-middle">@(item.Category != null ? item.Category.tenLoai : "N/A")</td>
+                                        <td class="align-middle text-end text-success">
+                                            Sản phẩm #@item.maSP
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">Không có sản phẩm nào.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">Quay lại danh sách</a>
+                    <button type="submit" class="btn btn-success fw-bold">
+                        <i class="fas fa-save"></i> Lưu áp dụng
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    // Hàm tìm kiếm sản phẩm ngay trên bảng
+    function filterTable() {
+        var input, filter, table, tr, td, i, txtValue;
+        input = document.getElementById("searchInput");
+        filter = input.value.toUpperCase();
+        table = document.getElementById("productTable");
+        tr = table.getElementsByTagName("tr");
+
+        for (i = 0; i < tr.length; i++) {
+            // Cột tên sản phẩm là cột thứ 2 (index 2)
+            td = tr[i].getElementsByTagName("td")[2];
+            if (td) {
+                txtValue = td.textContent || td.innerText;
+                if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    }
+
+    // Hàm chọn tất cả
+    function toggleAll(source) {
+        checkboxes = document.getElementsByName('selectedProducts');
+        for(var i=0, n=checkboxes.length;i<n;i++) {
+            // Chỉ check những dòng đang hiện (nếu đang lọc tìm kiếm)
+            var tr = checkboxes[i].closest('tr');
+            if (tr.style.display !== 'none') {
+                checkboxes[i].checked = source.checked;
+            }
+        }
+    }
+</script>

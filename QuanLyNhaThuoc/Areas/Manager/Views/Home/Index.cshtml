@@ -1,8 +1,154 @@
 ﻿
+@model QuanLyNhaThuoc.ViewModel.ManagerDashboardViewModel
 @{
-    ViewBag.Title = "Index";
-    Layout = "~/Areas/Manager/Views/Shared/Manager_LayoutPage1.cshtml";
+    ViewBag.Title = "Báo cáo ngày";
+    Layout = "~/Areas/Manager/Views/Shared/ManagerLayoutPage1.cshtml";
 }
 
-<h2>Manager Index</h2>
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0 text-success"><i class="bi bi-calendar-check me-2"></i>BÁO CÁO HÔM NAY</h4>
+            <span class="text-muted small">Dữ liệu tính đến: @DateTime.Now.ToString("HH:mm - dd/MM/yyyy")</span>
+        </div>
+        <button onclick="window.location.reload();" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-arrow-clockwise"></i> Cập nhật số liệu
+        </button>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 bg-success text-white">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-cash-coin fs-1 mb-2 text-white-50"></i>
+                    <h5 class="text-uppercase fw-normal opacity-75">Doanh thu hôm nay</h5>
+                    <h2 class="display-6 fw-bold mb-0">@Model.DoanhThuHomNay.ToString("N0") <small class="fs-6">đ</small></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 bg-white border-bottom border-4 border-success">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-receipt fs-1 mb-2 text-success"></i>
+                    <h5 class="text-uppercase fw-normal text-muted">Đơn hàng đã bán</h5>
+                    <h2 class="display-6 fw-bold text-dark mb-0">@Model.SoDonDaBanHomNay</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 bg-white border-bottom border-4 border-warning">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-exclamation-diamond fs-1 mb-2 text-warning"></i>
+                    <h5 class="text-uppercase fw-normal text-muted">Cần xử lý gấp</h5>
+                    <h2 class="display-6 fw-bold text-dark mb-0">@Model.CanhBaoThuoc <small class="fs-6 text-muted">mục</small></h2>
+                    @if (Model.CanhBaoThuoc > 0)
+                    {
+                        <a href="#" class="btn btn-sm btn-outline-warning mt-2">Kiểm tra kho ngay</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0 fw-bold text-success"><i class="bi bi-graph-up me-2"></i>Biểu đồ bán hàng theo giờ (7h - 22h)</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="dailyChart" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-clock-history me-2"></i>Giao dịch mới</h6>
+                    <span class="badge bg-light text-dark border">Live</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Giờ</th>
+                                <th>Nhân viên</th>
+                                <th class="text-end pe-3">Tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.DonHangMoiNhat != null && Model.DonHangMoiNhat.Any())
+                            {
+                                foreach (var item in Model.DonHangMoiNhat)
+                                {
+                                    <tr>
+                                        <td class="ps-3 fw-bold text-muted">@item.GioBan</td>
+                                        <td>@item.TenNhanVien</td>
+                                        <td class="text-end pe-3 fw-bold text-success">@item.TongTien.ToString("#,##0")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">Chưa có đơn hàng nào hôm nay</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Data từ C#
+        var hours = @Html.Raw(Json.Encode(Model.NhanGio));
+        var revenues = @Html.Raw(Json.Encode(Model.DoanhThuTheoGio));
+
+        const ctx = document.getElementById('dailyChart').getContext('2d');
+        const dailyChart = new Chart(ctx, {
+            type: 'bar', // Dùng biểu đồ cột cho doanh thu theo giờ nhìn rõ hơn
+            data: {
+                labels: hours,
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: revenues,
+                    backgroundColor: 'rgba(25, 135, 84, 0.6)', // Màu xanh lá
+                    borderColor: 'rgba(25, 135, 84, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(context.raw);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { borderDash: [2, 2] }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+}
 

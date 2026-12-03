@@ -9,6 +9,7 @@ namespace QuanLyNhaThuoc.Areas.Admin.Controllers
     public class HomeController : Controller
     {
         // GET: Admin/Home
+        [Authorize(Roles = "Admin")]
         public ActionResult Index()
         {
             return View();
